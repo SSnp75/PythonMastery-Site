@@ -21,6 +21,7 @@ This section covers the low-level end of Python: driving hardware, testing firmw
 - [🖥️ Python for Embedded Linux](embedded-linux.md) — Raspberry Pi, GPIO, daemons, cross-compiling
 - [🤖 Robotics Middleware](robotics-middleware.md) — ROS 2 nodes, topics and pub/sub
 - [🔬 Kernel Tracing](kernel-tracing.md) — strace, perf, ftrace and eBPF from Python
+- [I²C Mastery](../i2c/index.md) — six levels from I²C fundamentals to silicon design and verification
 </ul>
 
 ---

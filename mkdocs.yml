@@ -301,6 +301,15 @@ nav:
     - embedded/system-monitoring.md
     - embedded/networking-automation.md
     - embedded/embedded-linux.md
+  - I²C Mastery:
+    - i2c/index.md
+    - Level 1 · Fundamentals: i2c/level-1-fundamentals.md
+    - Level 2 · Protocol Engineering: i2c/level-2-protocol.md
+    - Level 3 · Electrical Design and Firmware: i2c/level-3-electrical-firmware.md
+    - Level 4 · Systems and Architecture: i2c/level-4-systems.md
+    - Level 5 · IP Design and Verification: i2c/level-5-ip-verification.md
+    - Level 6 · Architect and Research: i2c/level-6-architect.md
+    - Projects and Assessment: i2c/projects.md
   - Security & DevOps:
     - security/index.md
     - security/proficient/devops.md
