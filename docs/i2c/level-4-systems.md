@@ -192,6 +192,38 @@ print(hex(crc8_smbus(b"123456789")))   # 0xf4
 
 For a read with PEC, the CRC covers the write address, the command, the repeated-START read address, and the data bytes. A PEC mismatch means the data was corrupted, or a device computed the CRC over different bytes.
 
+#### Worked example: Read Byte with PEC
+
+Read one byte from device `0x58`, command `0x8B`, which returns `0x12`. The bytes that PEC covers, in wire order, are:
+
+| Step | Byte | Meaning |
+|---|---|---|
+| 1 | `0xB0` | Address `0x58` with R/W = 0 (write) |
+| 2 | `0x8B` | Command code |
+| 3 | `0xB1` | Address `0x58` with R/W = 1 (read), after the repeated START |
+| 4 | `0x12` | Data byte |
+| 5 | `0x5B` | PEC byte, the CRC-8 of steps 1 to 4 |
+
+The receiver runs the CRC over steps 1 to 5. A result of `0x00` means the transaction is intact. The check below confirms that a single changed data bit makes the result nonzero.
+
+```python
+def crc8(data, poly=0x07, init=0x00):
+    crc = init
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = ((crc << 1) ^ poly) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
+    return crc
+
+addr, cmd, data = 0x58, 0x8B, [0x12]
+wire = [(addr << 1) | 0, cmd, (addr << 1) | 1] + data
+pec = crc8(wire)                              # 0x5B
+assert crc8(wire + [pec]) == 0                # intact transaction
+assert crc8(wire[:-1] + [0x13, pec]) != 0     # one flipped bit is caught
+```
+
+Verified output: the PEC byte is `0x5B`, and the corrupted check returns a nonzero value.
+
 ### SMBALERT# and Alert Response Address
 
 A device pulls SMBALERT# LOW to ask the host for attention. The host then reads the **Alert Response Address** (`0001100`, which is `0x0C` in 7-bit form). The device that asserted the alert answers with its own address, which identifies it.
@@ -250,6 +282,26 @@ assert linear11_decode(linear11_encode(12.0)) == 12.0
 ```
 
 The round trip for 12.0 V encodes to `0xD300` and decodes back to 12.0. Always check which format a command uses before you decode it. The same bit pattern gives different values under LINEAR11 and DIRECT.
+
+#### Worked example: LINEAR16 output voltage
+
+Suppose `VOUT_MODE` returns `0x17`. Its low five bits, `10111`, are a signed exponent of −9. A `READ_VOUT` that returns `0x1A00` (6656) then gives:
+
+```
+  VOUT = Y × 2^N = 6656 × 2^(−9) = 6656 / 512 = 13.0 V
+```
+
+```python
+def signed5(v):
+    return v - 32 if v & 0x10 else v
+
+def linear16_vout(y, vout_mode):
+    return y * 2.0 ** signed5(vout_mode & 0x1F)
+
+assert linear16_vout(0x1A00, 0x17) == 13.0
+```
+
+Note that the mantissa is unsigned. Only the exponent carries a sign.
 
 ### Faults and telemetry
 
@@ -396,6 +448,41 @@ Test error paths by making the transfer function return an error on purpose. Che
 - **Hot-plug coordination.** The display signals hot-plug through a separate pin. The host should reread EDID after hot-plug.
 
 [VESA](https://vesa.org) defines the E-DDC and EDID standards.
+
+#### Worked example: parsing a 128-byte EDID base block
+
+The base block starts with a fixed 8-byte header. Its 128 bytes must sum to 0 modulo 256, because the last byte is a checksum. The manufacturer ID is two bytes, big-endian, with three 5-bit letters where 1 means `A`.
+
+```python
+HEADER = bytes([0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00])
+
+def parse_edid(b):
+    assert len(b) == 128
+    assert bytes(b[0:8]) == HEADER, "bad header"
+    assert sum(b) % 256 == 0, "bad checksum"
+    m = (b[8] << 8) | b[9]
+    letters = "".join(chr(((m >> s) & 0x1F) + 64) for s in (10, 5, 0))
+    return {
+        "manufacturer": letters,
+        "product": int.from_bytes(b[10:12], "little"),
+        "version": f"{b[18]}.{b[19]}",
+        "screen_cm": (b[21], b[22]),
+    }
+
+# Build a sample block: manufacturer "SAM", product 0x1234, EDID 1.4, 60 x 34 cm
+blk = bytearray(128)
+blk[0:8] = HEADER
+mfg = (19 << 10) | (1 << 5) | 13          # S=19, A=1, M=13
+blk[8], blk[9] = mfg >> 8, mfg & 0xFF
+blk[10:12] = (0x1234).to_bytes(2, "little")
+blk[18], blk[19] = 1, 4
+blk[21], blk[22] = 60, 34
+blk[127] = (-sum(blk[:127])) & 0xFF
+
+print(parse_edid(blk))    # {'manufacturer': 'SAM', 'product': 4660, 'version': '1.4', 'screen_cm': (60, 34)}
+```
+
+Flipping any byte, such as byte 30, makes `parse_edid` fail its checksum assertion. A host should reject the block and read it again.
 
 ### 71. DDR memory SPD and sideband buses
 

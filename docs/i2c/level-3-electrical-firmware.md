@@ -37,11 +37,11 @@ description: Pull-up sizing, rise and fall time, PCB routing, level translation,
 
 An open-drain output is an NMOS transistor from the line to ground. When it turns on, it sinks current to pull the line LOW. When it turns off, the pull-up resistor charges the line toward VDD.
 
-- **Output LOW voltage (VOL).** The spec sets a maximum VOL at a specified sink current. For Standard and Fast-mode, VOL max is 0.4 V at IOL = 3 mA. Fast-mode Plus uses 20 mA.
+- **Output LOW voltage (VOL).** The spec sets a maximum VOL at a specified sink current. For Standard and Fast-mode, VOL max is 0.4 V at IOL = 3 mA. Fast-mode Plus uses 20 mA (from memory, not confirmed in this review).
 - **Sink-current requirement.** The driver must sink IOL without VOL exceeding the limit.
 - **Leakage current.** Unpowered or idle devices leak a small current into the bus. Leakage through a device's input clamp can shift a LOW level, especially on a bus with weak pull-ups.
 - **Input capacitance.** Each device adds capacitance, typically a few picofarads, to SDA and SCL.
-- **Bus capacitance (Cb).** The total of device input capacitance, trace capacitance, and connector capacitance. The specification caps Cb at 400 pF for Standard and Fast-mode, and 550 pF for Fast-mode Plus.
+- **Bus capacitance (Cb).** The total of device input capacitance, trace capacitance, and connector capacitance. The specification caps Cb at 400 pF for Standard and Fast-mode. Published Microchip datasheets use the same 400 pF limit. The 550 pF Fast-mode Plus value is from memory and is not confirmed in this review.
 - **Voltage thresholds.** Inputs switch at fractions of VDD, for example about 0.3 VDD for LOW and 0.7 VDD for HIGH. Check the datasheet value.
 - **Noise margin.** The gap between the output level and the input threshold, for both LOW and HIGH.
 - **Overshoot and undershoot.** Fast edges on long traces ring past the rails. Clamp diodes and series resistors control them.
@@ -316,7 +316,50 @@ A logic analyzer samples digital levels only. It cannot show the edge shape, gli
 - **Worst-case resistor calculations:** Combine each limit at its worst corner.
 - **Rise-time optimization:** Pick the largest RP that still meets the rise-time limit, with margin.
 
-### 16. PCB Design for I²C
+#### Worked example: a bus budget check
+
+The script below checks a candidate design against the rise-time, pull-up, capacitance, setup-margin, and clock-period limits. It uses Standard and Fast-mode limits, which were confirmed against published tables. The Fast-mode Plus entry is marked unconfirmed.
+
+Setup margin here is the controller's SCL-LOW time minus the skew, the filter and synchronizer delay, and tSU;DAT. This is a simple budget, not a full timing analysis.
+
+```python
+LIMITS = {
+    "sm":  {"tr_max": 1000e-9, "tf_max": 300e-9, "tlow": 4.7e-6, "thigh": 4.0e-6,
+            "tsu_dat": 250e-9, "cb_max": 400e-12, "fscl": 100e3, "confirmed": True},
+    "fm":  {"tr_max": 300e-9,  "tf_max": 300e-9, "tlow": 1.3e-6, "thigh": 0.6e-6,
+            "tsu_dat": 100e-9, "cb_max": 400e-12, "fscl": 400e3, "confirmed": True},
+    "fmp": {"tr_max": 120e-9,  "tf_max": 120e-9, "tlow": 0.5e-6, "thigh": 0.26e-6,
+            "tsu_dat": 50e-9,  "cb_max": 550e-12, "fscl": 1e6,   "confirmed": False},
+}
+
+def budget(mode, vdd, vol_max, iol, cb, rp, skew, filter_delay, sync_delay,
+           tlow_ctrl, thigh_ctrl):
+    L = LIMITS[mode]
+    tr = 0.8473 * rp * cb
+    rp_min = (vdd - vol_max) / iol
+    rp_max = L["tr_max"] / (0.8473 * cb)
+    setup = tlow_ctrl - skew - filter_delay - sync_delay - L["tsu_dat"]
+    period = tlow_ctrl + thigh_ctrl + tr + L["tf_max"]
+    return [
+        ("Rise time <= tr_max", tr <= L["tr_max"]),
+        ("Rp within window", rp_min <= rp <= rp_max),
+        ("Cb within limit", cb <= L["cb_max"]),
+        ("Setup margin >= 0", setup >= 0),
+        ("Clock period fits fSCL", period <= 1 / L["fscl"]),
+    ]
+
+# Design A: Fast-mode, 3.3 V, 200 pF, 1.5 kohm pull-ups
+for name, ok in budget("fm", 3.3, 0.4, 0.003, 200e-12, 1500, skew=50e-9,
+                       filter_delay=50e-9, sync_delay=20e-9,
+                       tlow_ctrl=1.3e-6, thigh_ctrl=0.6e-6):
+    print("PASS" if ok else "FAIL", name)
+```
+
+Verified output for Design A: all five checks pass. The rise time is 254 ns against a 300 ns limit, and the clock period is 2.45 µs against 2.50 µs.
+
+Changing the design to 4.7 kΩ at 400 pF fails three checks. The rise time is 1593 ns, the pull-up is above its maximum of 885 Ω for that capacitance, and the clock period is 3.79 µs. The failing rise time is the key result, so the first fix is a smaller pull-up.
+
+## 16. PCB Design for I²C
 
 - **SDA routing:** Keep it short and over a continuous reference plane.
 - **SCL routing:** Route it with SDA, with the same care.
