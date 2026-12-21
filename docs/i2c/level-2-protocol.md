@@ -79,8 +79,8 @@ description: Transaction structure, timing budgets, controller and target state 
 | tSU;STO | STOP setup, minimum | 4.0 µs | 0.6 µs | 0.26 µs |
 | tBUF | Bus free time between STOP and START | 4.7 µs | 1.3 µs | 0.5 µs |
 
-!!! warning "Verification status"
-    The Standard-mode and Fast-mode values (tLOW, tHIGH, tSU;DAT, tHD;DAT, tSU;STA, tHD;STA, tSU;STO, tBUF) match the timing tables in published Microchip and TI datasheets that reproduce the I²C limits. One source disagrees: the TI table lists 0.9 µs for tSU;STA in Fast-mode, while the Microchip table and this page use 0.6 µs. The Fast-mode Plus column is not confirmed: its values came from memory of UM10204, and search results gave only device-specific numbers. Check that column against UM10204 before using it for a design.
+!!! note "Verification status"
+    Standard-mode and Fast-mode values match published Microchip timing tables, which list 600 ns for Fast-mode tSU;STA, tHD;STA, and tSU;STO. One TI table lists 0.9 µs for Fast-mode tSU;STA, which this page does not follow. Fast-mode Plus tLOW (0.5 µs), tHIGH (0.26 µs), and the 120 ns rise and fall limits match Microchip 1 MHz-mode tables. Fast-mode Plus tSU;DAT (50 ns) and tSU;STA (0.26 µs) are not confirmed in this review. Check those two values against UM10204 before using them in a design.
 
 !!! note "Clock period is the sum"
     `fSCL = 1 / (tLOW + tHIGH + rise + fall)` approximately. Rise and fall time take time from the period. At 400 kHz the period is 2.5 µs, and rise time at a heavy bus can take up a large part of it. Level 3 covers rise and fall.

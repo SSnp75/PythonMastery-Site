@@ -41,7 +41,7 @@ An open-drain output is an NMOS transistor from the line to ground. When it turn
 - **Sink-current requirement.** The driver must sink IOL without VOL exceeding the limit.
 - **Leakage current.** Unpowered or idle devices leak a small current into the bus. Leakage through a device's input clamp can shift a LOW level, especially on a bus with weak pull-ups.
 - **Input capacitance.** Each device adds capacitance, typically a few picofarads, to SDA and SCL.
-- **Bus capacitance (Cb).** The total of device input capacitance, trace capacitance, and connector capacitance. The specification caps Cb at 400 pF for Standard and Fast-mode. Published Microchip datasheets use the same 400 pF limit. The 550 pF Fast-mode Plus value is from memory and is not confirmed in this review.
+- **Bus capacitance (Cb).** The total of device input capacitance, trace capacitance, and connector capacitance. The specification caps Cb at 400 pF for Standard and Fast-mode. Published Microchip datasheets use the same 400 pF limit. A Microchip Fast-mode Plus table also gives 550 pF as the Fast-mode Plus limit.
 - **Voltage thresholds.** Inputs switch at fractions of VDD, for example about 0.3 VDD for LOW and 0.7 VDD for HIGH. Check the datasheet value.
 - **Noise margin.** The gap between the output level and the input threshold, for both LOW and HIGH.
 - **Overshoot and undershoot.** Fast edges on long traces ring past the rails. Clamp diodes and series resistors control them.
@@ -318,7 +318,7 @@ A logic analyzer samples digital levels only. It cannot show the edge shape, gli
 
 #### Worked example: a bus budget check
 
-The script below checks a candidate design against the rise-time, pull-up, capacitance, setup-margin, and clock-period limits. It uses Standard and Fast-mode limits, which were confirmed against published tables. The Fast-mode Plus entry is marked unconfirmed.
+The script below checks a candidate design against the rise-time, pull-up, capacitance, setup-margin, and clock-period limits. It uses Standard and Fast-mode limits, which were confirmed against published tables. The Fast-mode Plus tSU;DAT (50 ns) is not confirmed, so that row of the table is marked unconfirmed.
 
 Setup margin here is the controller's SCL-LOW time minus the skew, the filter and synchronizer delay, and tSU;DAT. This is a simple budget, not a full timing analysis.
 
