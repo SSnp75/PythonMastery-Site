@@ -274,6 +274,57 @@ flowchart TD
 - **Reliability stress testing.** Run long transaction loops with temperature, voltage, and noise stress.
 - **Long-duration validation.** Run the bus for days, and count errors per million transactions.
 
+## Worked example: filter RTL, simulated
+
+The filter above also exists as synthesizable RTL. This version is written in Amaranth, a Python hardware description language with a built-in simulator. It was tested with Amaranth 0.5.10. The output is combinational from the registers, which gives the same two-clock latency as the Python model.
+
+```python
+from amaranth import Module, Signal, Elaboratable
+from amaranth.sim import Simulator
+
+class SpikeFilter(Elaboratable):
+    """Two-flop synchronizer, then a combinational 3-sample majority vote."""
+    def __init__(self):
+        self.pin = Signal(reset=1)
+        self.out = Signal(reset=1)
+
+    def elaborate(self, platform):
+        m = Module()
+        s1 = Signal(reset=1)
+        s2 = Signal(reset=1)
+        w1 = Signal(reset=1)
+        w2 = Signal(reset=1)
+        m.d.sync += [s1.eq(self.pin), s2.eq(s1), w1.eq(s2), w2.eq(w1)]
+        m.d.comb += self.out.eq((s2 + w1 + w2) >= 2)
+        return m
+
+def run(pin_levels):
+    dut = SpikeFilter()
+    sim = Simulator(dut)
+    sim.add_clock(1e-8)
+    trace = []
+    async def bench(ctx):
+        for level in pin_levels:
+            ctx.set(dut.pin, level)
+            await ctx.tick()
+            trace.append(ctx.get(dut.out))
+    sim.add_testbench(bench)
+    sim.run()
+    return trace
+
+glitch = [1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1]
+assert 0 not in run(glitch)                     # one-cycle glitch is rejected
+
+sustained = [1, 1, 1, 1] + [0] * 8
+out = run(sustained)
+assert out.index(0) - 4 == 2                    # output falls two clocks after the input
+```
+
+Simulation results: the glitch output stays at 1 for all twelve cycles. The sustained LOW reaches the output at index 6, which is two clocks after the input falls at index 4.
+
+!!! note "Verilog export"
+    Amaranth can export Verilog through Yosys. On this Windows setup, Yosys found the Amaranth export path but rejected its RTLIL input, so no Verilog file was generated. The Amaranth source and its simulation are verified. A full controller needs the same treatment before it can be called verified RTL.
+
 ## Additional Level 5 topics
 
 ### 53. Digital filter and noise rejection
