@@ -252,6 +252,59 @@ Record the first event that differs from the expected sequence, not the last one
 
 ---
 
+## A write, a repeated START, and a read
+
+```mermaid
+sequenceDiagram
+    participant C as Controller
+    participant T as Target 0x48
+    C->>T: START, address 0x48 + W
+    T-->>C: ACK
+    C->>T: Register pointer 0x00
+    T-->>C: ACK
+    C->>T: Repeated START, address 0x48 + R
+    T-->>C: ACK
+    T->>C: Data byte
+    C-->>T: NACK (last byte)
+    C->>T: STOP
+```
+
+## Worked example: decoding a captured trace
+
+A logic analyzer gives you samples of SCL and SDA. The decoder below turns them into protocol events. It uses three rules:
+
+- A START is SDA falling while SCL is HIGH. If a transaction is already open, the event is a repeated START.
+- A STOP is SDA rising while SCL is HIGH.
+- Each SCL rising edge samples one bit. Every ninth bit is the ACK: 0 means ACK, 1 means NACK.
+
+```python
+def decode(samples):
+    """samples: list of (scl, sda) levels in time order."""
+    events, bits, in_tx = [], [], False
+    prev = (1, 1)
+    for scl, sda in samples:
+        p_scl, p_sda = prev
+        if p_scl == 1 and scl == 1 and p_sda == 1 and sda == 0:
+            events.append("RSTART" if in_tx else "START")
+            in_tx, bits = True, []
+        elif p_scl == 1 and scl == 1 and p_sda == 0 and sda == 1:
+            events.append("STOP")
+            in_tx, bits = False, []
+        elif p_scl == 0 and scl == 1 and in_tx:
+            bits.append(sda)
+            if len(bits) == 9:
+                value = int("".join(map(str, bits[:8])), 2)
+                events.append(("BYTE", value, "ACK" if bits[8] == 0 else "NACK"))
+                bits = []
+        prev = (scl, sda)
+    return events
+```
+
+The decoder was tested on two generated waveforms. The first is a write of `0x1A` to register `0x00` of device `0x48`, and it decodes to `START`, `0x90` ACK, `0x00` ACK, `0x1A` ACK, `STOP`. The second is a write, a repeated START, and a read that the target NACKs. It decodes to `START`, `0x90` ACK, `0x00` ACK, `RSTART`, `0x91` ACK, `0x5F` NACK, `STOP`.
+
+!!! note "What this decoder does not handle"
+    It has no timing checks and no glitch filter. It also assumes clean, sampled levels. Real captures need the sample rate high enough to see every edge, and a real analyzer adds timing and error checks on top of this logic.
+
 ## Complete topic checklist
 
 ### 7. Complete I²C Transaction Structure
@@ -355,6 +408,28 @@ Record the first event that differs from the expected sequence, not the last one
 - **Unexpected STOP conditions:** A STOP that appears where the target expected more data.
 - **Bus timeout detection:** A timer that catches a transaction that stops progressing.
 - **Transaction failure analysis:** Find the first event that differs from the expected sequence.
+
+## Self-check
+
+1. Two controllers start together and send addresses `0x50` and `0x48`. Which one wins arbitration?
+
+    ??? success "Answer"
+        `0x48`. The two addresses first differ at bit 4 (value 0x10), where `0x50` sends 1 and `0x48` sends 0. The 0 wins the wired-AND bus.
+
+2. A target holds SCL LOW for 3 ms. What should the controller do?
+
+    ??? success "Answer"
+        Wait for SCL to release, as long as the stretch stays within the timeout policy. If the stretch goes past the limit, abort, send STOP, and report the error.
+
+3. Why does a repeated START keep the bus in one transaction?
+
+    ??? success "Answer"
+        It does not send STOP, so the bus is never released. No other controller can start, and the register pointer set by the first write is still in place.
+
+4. A trace shows two ACKs on the address byte, followed by corrupted data. What is the likely cause?
+
+    ??? success "Answer"
+        Two targets share one address, so both ACK and their data collides. Check the address map, or use an address translator or mux.
 
 ## Level 2 outcome
 

@@ -296,6 +296,28 @@ Every roadmap item for this level appears below, with a short definition. Sectio
 - **Basic logic analyzer measurements:** Decode the bus, confirm START and STOP, and check each ACK.
 - **Troubleshooting missing ACK signals:** Check the address, power, pull-ups, bus state, and address conflicts, in that order.
 
+## Self-check
+
+1. A target never ACKs its address. What three things do you check first?
+
+    ??? success "Answer"
+        The address and any address pins, then power and reset, then the pull-ups. See "Troubleshooting a missing ACK".
+
+2. Why must SDA stay stable while SCL is HIGH, except during START and STOP?
+
+    ??? success "Answer"
+        A change on SDA while SCL is HIGH is read as a START or STOP condition.
+
+3. A datasheet lists the write address as `0x90`. What is the 7-bit address?
+
+    ??? success "Answer"
+        `0x48`. Shift the write address right by one bit, because bit 0 is the R/W bit.
+
+4. Why do I²C devices use open-drain outputs?
+
+    ??? success "Answer"
+        A device can only pull a line LOW, and the pull-up raises it. Two devices can never fight over HIGH, and the bus behaves as a wired-AND.
+
 ## Level 1 outcome
 
 You can implement reliable basic I²C read and write transactions and explain what the bus is doing on each clock edge.

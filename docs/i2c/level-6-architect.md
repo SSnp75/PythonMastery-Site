@@ -1104,6 +1104,28 @@ Section 53 is covered on the Level 5 page, with the verified reference model. Fo
 - **Cross-layer trace correlation:** Match software logs, protocol traces, and waveforms by time.
 - **Automated root-cause classification:** Classify failures by signature and rank causes.
 
+## Self-check
+
+1. Targets `0x3A` and `0x39` start together. Which controller wins?
+
+    ??? success "Answer"
+        `0x39`. The addresses first differ at bit 1 (value 0x02), where `0x3A` sends 1 and `0x39` sends 0. The 0 wins.
+
+2. What happens to the synchronizer MTBF when the resolution time increases?
+
+    ??? success "Answer"
+        It rises exponentially, because MTBF is proportional to e^(tr/τ). A small increase in resolution time can give a large increase in MTBF.
+
+3. The throughput model gives 160 kbit/s for a one-byte write at 400 kHz. Why is that well below the 400 kbit/s clock?
+
+    ??? success "Answer"
+        The model counts 20 clock periods: nine for the address byte, nine for the data byte, and two for START and STOP. Only 8 of those 20 carry payload.
+
+4. Why does the exhaustive arbitration check count as a proof, and what does it not cover?
+
+    ??? success "Answer"
+        The input space is finite: every pair of 7-bit addresses is tested. It proves the lower-address-wins rule for two controllers. It does not cover three or more controllers, or the ACK and STOP cases.
+
 ## Level 6 outcome
 
 You can take an I²C requirement from the electrical model to the silicon, verify it with formal and simulation methods, measure it on the bench, and decide whether the system should stay on I²C or move to I3C.

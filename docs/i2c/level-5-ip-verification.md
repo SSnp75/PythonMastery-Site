@@ -251,6 +251,21 @@ Coverage closes when the coverage report shows every bin hit, and every bin that
 - **ESD effects.** A strike damages the pad or leaves a leaky clamp.
 - **Brownout recovery.** The device resumes in an unknown state after a voltage dip.
 
+### Recovery escalation
+
+```mermaid
+flowchart TD
+    A[Transaction fails] --> B{SDA or SCL held LOW?}
+    B -- No --> C[Retry with bounded backoff]
+    B -- Yes --> D[Send up to nine SCL pulses]
+    D --> E{Both lines released?}
+    E -- Yes --> F[Send STOP, then retry]
+    E -- No --> G[Reset the target]
+    G --> H{Bus free now?}
+    H -- Yes --> F
+    H -- No --> I[Reset the controller, then power-cycle the device]
+```
+
 ### Mitigations
 
 - **Fault logging.** Record the type and time of each error, so field failures can be analyzed.
@@ -530,6 +545,28 @@ Coverage closes when the coverage report shows every bin hit, and every bin that
 - **Failure analysis:** Finding the physical or logical cause of a failure.
 - **Errata management:** Documenting and tracking known silicon issues.
 - **Silicon revisions:** Each revision retested against the errata.
+
+## Self-check
+
+1. Why does a two-flop synchronizer reduce metastability failures?
+
+    ??? success "Answer"
+        The first flop may go metastable. The second flop samples it one full clock later, which gives the first flop time to resolve.
+
+2. In the three-sample filter model, how many clocks after the input falls does the output fall?
+
+    ??? success "Answer"
+        Two clocks. The synchronizer adds one, and the majority vote over the window adds one more.
+
+3. What does bus clear do, and when do you stop?
+
+    ??? success "Answer"
+        It sends up to nine SCL pulses so a target stuck mid-byte can finish its byte and release SDA. Then the controller sends STOP. If SDA stays LOW after nine pulses, escalate to a target reset.
+
+4. What must a coverage report show for an excluded bin?
+
+    ??? success "Answer"
+        A written reason for the exclusion. An excluded bin with no reason is a gap in the verification.
 
 ## Level 5 outcome
 

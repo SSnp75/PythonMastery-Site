@@ -714,6 +714,28 @@ Diagnostics for this level begin with the basics from earlier pages: decode the 
 - **JEDEC SidebandBus:** A standard sideband interface for memory modules.
 - **I²C/I3C coexistence:** Legacy I²C devices and I3C devices on the same lines.
 
+## Self-check
+
+1. Which bytes does the PEC cover in a Read Byte transaction?
+
+    ??? success "Answer"
+        Every byte on the wire: the write address, the command, the repeated-START read address, and the data byte. The PEC byte itself is not covered.
+
+2. In a LINEAR11 value, which bits hold the exponent and which hold the mantissa?
+
+    ??? success "Answer"
+        Bits 15 to 11 hold a signed 5-bit exponent. Bits 10 to 0 hold a signed 11-bit mantissa. The value is mantissa × 2^exponent.
+
+3. What does an SMBus clock-low timeout protect against?
+
+    ??? success "Answer"
+        A device that holds SCL LOW forever. SMBus limits this to about 25 to 35 ms, after which the transaction is abandoned and the device is reset.
+
+4. A display EDID block fails its checksum. What should the host do?
+
+    ??? success "Answer"
+        Reject the block and read it again. The checksum makes the 128 bytes sum to 0 modulo 256.
+
 ## Level 4 outcome
 
 You can architect an I²C system with several controllers, a segmented topology, and both SMBus and PMBus devices, and you can explain its software path from the kernel driver to the device.

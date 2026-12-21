@@ -442,6 +442,28 @@ Changing the design to 4.7 kΩ at 400 pF fails three checks. The rise time is 15
 - **Diagnosing stuck SCL:** Check the stretch timeout and the target's reset.
 - **Bus recovery validation:** Inject a stuck bus, run recovery, and confirm the next transaction succeeds.
 
+## Self-check
+
+1. A 3.3 V Fast-mode bus with 200 pF uses 1 kΩ pull-ups. Is that legal?
+
+    ??? success "Answer"
+        Only partly. 1 kΩ is above RP(min) of 967 Ω, so the driver can sink the current. The rise time is 0.8473 × 1000 × 200 pF = 169 ns, which is under the 300 ns limit. Both limits pass.
+
+2. An EEPROM NACKs every address for a few milliseconds after a write. Why, and what should the driver do?
+
+    ??? success "Answer"
+        The internal write cycle is still running. The driver should poll with a zero-byte write (ACK polling), and time out if the device never ACKs.
+
+3. Why must an EEPROM page write be split at page boundaries?
+
+    ??? success "Answer"
+        Data past the end of a page wraps around and overwrites the start of the same page.
+
+4. A line stays LOW after a transaction. Which step tells you which device holds it?
+
+    ??? success "Answer"
+        Send SCL pulses and watch SDA. The device that releases SDA first is the one that was holding it mid-byte.
+
 ## Level 3 outcome
 
 You can size a bus from first principles, measure it on a scope, write a driver that survives a stuck device, and explain each failure in terms of the electrical model.
