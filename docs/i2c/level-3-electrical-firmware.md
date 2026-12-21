@@ -281,6 +281,124 @@ A logic analyzer samples digital levels only. It cannot show the edge shape, gli
 
 ---
 
+## Complete topic checklist
+
+### 14. I²C Electrical Characteristics
+
+- **Open-drain transistor operation:** The driver pulls LOW and releases to HIGH through a pull-up.
+- **NMOS output stages:** The NMOS sinks current to ground. Its on-resistance sets VOL.
+- **Pull-up resistor selection:** Choose a value between RP(min) and RP(max), set by current and rise time.
+- **Output LOW voltage:** VOL max is 0.4 V at 3 mA in Standard and Fast-mode, and at 20 mA in Fast-mode Plus.
+- **Sink-current requirements:** The driver must sink IOL while keeping VOL within spec.
+- **Leakage current:** Input and clamp leakage that flows into the bus, including from unpowered devices.
+- **Input capacitance:** The capacitance each device adds to SDA and SCL.
+- **Bus capacitance:** Total capacitance on a line. Limits are 400 pF for Standard and Fast-mode, and 550 pF for Fast-mode Plus.
+- **Rise-time calculations:** tr ≈ 0.8473 RP CB.
+- **Fall-time calculations:** Set by the driver's sink strength and the capacitance. The spec gives tf max per mode.
+- **RC charging behavior:** V(t) = VDD (1 − e^(−t/RC)). The charge is exponential, not linear.
+- **Voltage thresholds:** Input LOW and HIGH thresholds are fractions of VDD.
+- **Noise margins:** The gap between the output level and the input threshold.
+- **Signal overshoot:** A voltage above VDD caused by ringing on a fast edge.
+- **Signal undershoot:** A voltage below ground caused by ringing or by clamp conduction.
+
+### 15. Pull-Up Resistor Engineering
+
+- **Minimum pull-up resistance:** RP(min) = (VDD − VOL max) / IOL.
+- **Maximum pull-up resistance:** RP(max) = tr max / (0.8473 CB).
+- **Pull-up current calculations:** The current through RP when a line is LOW is VDD / RP.
+- **RC time constants:** τ = RP CB, which sets the edge.
+- **Distributed capacitance:** Capacitance spread along the trace. Lumped estimates can understate the far-end rise.
+- **Active versus passive pull-ups:** A resistor versus a transistor or current source that charges the line faster.
+- **Dynamic pull-up circuits:** A pull-up that turns on for a short time after an edge, then turns off to save power.
+- **Power-consumption tradeoffs:** A larger RP lowers static power but slows the edge.
+- **Temperature-dependent behavior:** Resistance and driver strength change with temperature, which moves both limits.
+- **Component tolerances:** A ±1% or ±5% resistor moves RP, so both limits need margin.
+- **Worst-case resistor calculations:** Combine each limit at its worst corner.
+- **Rise-time optimization:** Pick the largest RP that still meets the rise-time limit, with margin.
+
+### 16. PCB Design for I²C
+
+- **SDA routing:** Keep it short and over a continuous reference plane.
+- **SCL routing:** Route it with SDA, with the same care.
+- **PCB trace capacitance:** Roughly 1 to 2 pF per centimeter, depending on the stack-up.
+- **Trace resistance:** Negligible for the signal, but it adds to the ground return path.
+- **Return-current paths:** Signal current returns under the trace. A split plane forces a long return.
+- **Ground-plane selection:** Keep one continuous plane under the bus.
+- **Crosstalk:** Coupling from nearby fast nets into SDA or SCL.
+- **EMI considerations:** Fast edges radiate, so keep loops small.
+- **Connector effects:** Connectors add capacitance and may add stubs.
+- **Cable capacitance:** A cable adds capacitance, which the rise-time budget must include.
+- **Stub length:** Keep branches short to limit reflections.
+- **Placement of pull-up resistors:** Place them once per bus, near the controller or at the end with the most devices.
+- **Voltage-domain separation:** Keep each domain's pull-ups on its own rail, with a translator between domains.
+- **Ground bounce:** Shared ground currents shift the reference a device sees.
+- **Protection components:** ESD diodes and series resistors. Their capacitance adds to CB.
+
+### 17. I²C Voltage-Level Translation
+
+- **1.2 V I²C systems:** Low-voltage domains for modern cores. Thresholds are lower and noise margins are smaller.
+- **1.8 V I²C systems:** Common for mobile and sensor logic.
+- **3.3 V I²C systems:** The most common general-purpose domain.
+- **5 V I²C systems:** Legacy and industrial domains. Translation is needed when they meet 3.3 V logic.
+- **Bidirectional level shifting:** A translator that passes data in either direction.
+- **MOSFET-based translation:** A pass transistor with pull-ups on both sides.
+- **Buffer-based translation:** Directional buffers that regenerate edges.
+- **Rise-time degradation:** A translator adds its own pull-up and delay to the edge.
+- **Level shifter propagation delays:** The delay adds to the timing budget.
+- **Power sequencing:** The order in which the rails come up. Wrong order can drive a line.
+- **Partial-power-down behavior:** One domain off while the other is on.
+- **Unpowered target effects:** A device without power can leak from or pull a line through its clamps.
+
+### 18. Advanced Embedded Firmware
+
+- **Polling-based I²C:** The CPU waits on each byte.
+- **Interrupt-driven I²C:** An interrupt handles each byte or transaction.
+- **DMA-based transfers:** A DMA engine moves data without CPU involvement.
+- **Nonblocking transactions:** The caller queues a transfer and receives a callback or status.
+- **Transaction queues:** Requests from many tasks are ordered and served by one owner.
+- **Ring buffers:** Buffer received bytes between the interrupt and the consumer.
+- **RTOS integration:** Use the RTOS's queues, events, and timers for the driver.
+- **Mutexes and semaphores:** Protect the bus from concurrent access. Hold the mutex for the whole transaction.
+- **Critical sections:** Short regions where interrupts are masked, to protect shared state.
+- **Thread safety:** The driver API must be safe to call from several tasks.
+- **Driver abstraction layers:** A bus layer below a device layer.
+- **Timeout management:** Every transaction has a deadline.
+- **Retry policies:** Bounded retries for transient errors, without retrying unsafe writes.
+- **Error propagation:** Return error codes that identify the cause.
+- **Transaction cancellation:** Stop a transaction at a safe point, with a STOP.
+
+### 19. I²C Device Drivers
+
+- **Device initialization:** Follow the datasheet's start-up sequence, including reset and wait times.
+- **Register access:** Read and write registers through the register pointer.
+- **Multibyte register operations:** Read or write a 16-bit or wider value atomically where the device allows it.
+- **Endianness:** Byte order of multibyte values. Many sensors send MSB first.
+- **Register auto-increment:** A burst read or write moves to the next register automatically.
+- **EEPROM page writes:** Writes must stay inside one page.
+- **Write-cycle polling:** ACK polling until the internal write finishes.
+- **Sensor data collection:** Read on a schedule, and check a data-ready flag before reading.
+- **Device reset:** Use the reset command or pin, then wait for start-up.
+- **Driver state machines:** Track uninitialized, ready, busy, and error states.
+- **Error handling:** Classify, count, and report each error.
+- **Power-management integration:** Enter the device's low-power state before idle and restore the configuration after wake.
+
+### 20. Advanced Debugging and Measurement
+
+- **Measuring SDA rise time:** Measure from 30% to 70% of VDD and compare with tr.
+- **Measuring SCL rise time:** The same measurement on SCL.
+- **Triggering on NACK:** Set the scope or analyzer to trigger on the ninth bit with no ACK.
+- **Detecting bus contention:** A mid-level voltage or a ramp shows two drivers in conflict.
+- **Measuring clock stretching:** Measure the SCL LOW duration beyond tLOW.
+- **Oscilloscope probe loading:** A probe adds its capacitance to CB and slows the edge.
+- **Logic analyzer limitations:** It cannot show analog edge shape or sub-sample glitches.
+- **Analog versus digital measurements:** An analog scope shows the level and the edge. A digital analyzer shows the logic sequence.
+- **Glitch detection:** Use a scope's glitch trigger with a width below the filter limit.
+- **Noise measurement:** Measure noise on LOW and HIGH levels at idle and during traffic.
+- **Timing compliance:** Compare each measured timing with the spec table.
+- **Diagnosing stuck SDA:** Clock SCL to find which device releases SDA.
+- **Diagnosing stuck SCL:** Check the stretch timeout and the target's reset.
+- **Bus recovery validation:** Inject a stuck bus, run recovery, and confirm the next transaction succeeds.
+
 ## Level 3 outcome
 
 You can size a bus from first principles, measure it on a scope, write a driver that survives a stuck device, and explain each failure in terms of the electrical model.

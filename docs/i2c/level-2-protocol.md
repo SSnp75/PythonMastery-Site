@@ -251,6 +251,110 @@ Record the first event that differs from the expected sequence, not the last one
 
 ---
 
+## Complete topic checklist
+
+### 7. Complete I²C Transaction Structure
+
+- **START generation:** The controller pulls SDA LOW while SCL is HIGH, then pulls SCL LOW to begin the first bit.
+- **Address transmission:** The controller sends seven address bits and R/W.
+- **Address recognition:** Each target compares the received address with its own.
+- **Read/write bit processing:** The R/W bit selects whether the target transmits or receives the next bytes.
+- **ACK generation:** The receiver pulls SDA LOW during the ninth clock.
+- **Data-byte transmission:** The sender shifts eight bits out, MSB first.
+- **Data-byte reception:** The receiver samples eight bits, then sends ACK or NACK.
+- **Repeated START:** A new START without a STOP, which changes direction or address without releasing the bus.
+- **STOP generation:** SDA rises while SCL is HIGH, which releases the bus.
+- **Combined transactions:** A write of the register pointer, a repeated START, then a read in one transfer.
+- **Sequential reads:** Read consecutive bytes, with the controller ACKing each byte except the last.
+- **Sequential writes:** Write consecutive bytes after one address and register pointer.
+- **Register-pointer operations:** The device keeps an internal pointer, set by a write, that selects the next register.
+- **Random-access memory operations:** Set an address pointer, then read or write at that location.
+- **Burst transfers:** One transaction moves many bytes, limited by the target's buffer.
+
+### 8. Detailed I²C Timing
+
+- **SCL clock frequency:** The bus clock rate, set by the controller's divider.
+- **Clock HIGH time:** tHIGH. The minimum time SCL stays HIGH.
+- **Clock LOW time:** tLOW. The minimum time SCL stays LOW.
+- **SDA setup time:** tSU;DAT. SDA must settle before SCL rises.
+- **SDA hold time:** tHD;DAT. SDA must hold after SCL falls.
+- **START setup time:** tSU;STA. Time from SCL HIGH to the falling SDA edge of a repeated START.
+- **START hold time:** tHD;STA. Time from the START edge to the first SCL fall.
+- **STOP setup time:** tSU;STO. Time from SCL HIGH to the rising SDA edge of STOP.
+- **Bus free time:** tBUF. Minimum idle time between a STOP and the next START.
+- **Rise time:** tr. The 30% to 70% rise, set by the pull-up and capacitance.
+- **Fall time:** tf. The 70% to 30% fall, set by the driver.
+- **Data-valid timing:** tVD;DAT. Maximum time for valid data after SCL falls.
+- **Noise-spike suppression:** Filters remove spikes shorter than the spec limit, typically 50 ns in Fast-mode and Fast-mode Plus.
+- **Timing constraints for different modes:** Each mode has its own table of limits. Use the table for the mode you run.
+
+### 9. Controller and Target State Machines
+
+- **Controller transmit state:** Sends address or data bits and checks the ACK.
+- **Controller receive state:** Reads data bits and sends ACK or NACK.
+- **Target transmit state:** Drives data bits after an address match on a read.
+- **Target receive state:** Samples data bits after an address match on a write.
+- **Address-match detection:** The target compares the address byte with its own.
+- **ACK state:** The ninth clock, when the receiver drives SDA.
+- **NACK state:** SDA stays HIGH in the ninth clock.
+- **START detection:** The target watches for SDA falling while SCL is HIGH.
+- **STOP detection:** The target watches for SDA rising while SCL is HIGH.
+- **Repeated START processing:** The target treats a START inside a transaction as a new address phase.
+- **Transaction completion:** The state machine returns to idle after STOP.
+- **Error-state handling:** The machine enters an error state on NACK, arbitration loss, or timeout, and recovers before the next transaction.
+
+### 10. Clock Stretching
+
+- **Clock-stretching fundamentals:** A target holds SCL LOW to pause the controller.
+- **Target-controlled stretching:** The target decides when to release SCL.
+- **SCL monitoring:** The controller reads SCL and waits for it to go HIGH.
+- **Stretching during read operations:** The target stretches while it prepares the next byte.
+- **Stretching during write operations:** The target stretches while it stores a byte or runs an internal operation.
+- **Slow target behavior:** A device that needs time to convert or store data.
+- **Clock synchronization:** Several controllers follow the slowest SCL.
+- **Clock-stretching limitations:** Controllers without stretch support can corrupt the transfer, and long stretches stall the bus.
+- **Controller compatibility:** Check the controller before connecting a stretching target.
+- **Stretch timeout policies:** Abort and report after a fixed time.
+
+### 11. I²C Arbitration
+
+- **Multi-controller architecture:** More than one controller can start a transaction on a shared bus.
+- **Arbitration fundamentals:** The first bit where one controller sends 0 and another sends 1 decides the winner.
+- **Wired-AND behavior:** The bus carries the AND of all driven values, so a LOW from any device wins.
+- **Arbitration during addressing:** The address bits decide the winner.
+- **Arbitration during data transmission:** Data bits decide the winner after a shared address.
+- **Arbitration-loss detection:** The controller reads SDA as HIGH when it sent HIGH and sees LOW.
+- **Controller release behavior:** The loser releases SDA and SCL, and does not drive STOP.
+- **Retry mechanisms:** The loser retries after the bus is free, with a delay that avoids repeated collisions.
+- **Clock synchronization:** Each controller waits for SCL to rise before it times its LOW phase.
+- **Arbitration corner cases:** Collisions during START, ACK, and repeated START need explicit handling.
+
+### 12. Addressing and Special Commands
+
+- **Seven-bit addressing implementation:** Decode the address byte and compare it with the device address.
+- **Ten-bit address sequences:** Write with the 11110 prefix, then the second byte. For a read, a repeated START and the prefix with R/W = 1.
+- **General Call:** Address 0x00 with the second byte 0x06 resets every device that supports it.
+- **Software reset:** A broadcast or device-specific reset sequence.
+- **START byte:** The byte 0x01 after START, used to signal high-speed mode. No target acknowledges it.
+- **Device ID:** A standard read that returns manufacturer, part, and revision.
+- **Reserved address ranges:** Addresses reserved for special functions. Do not assign them to ordinary devices.
+- **Bus clear:** Up to nine SCL pulses to release a target holding SDA LOW.
+- **Address assignment strategies:** Fixed addresses, address pins, EEPROM or fuse configuration, and dynamic assignment.
+- **Target identification:** Use the device ID or a known register to confirm the part.
+
+### 13. Intermediate Debugging
+
+- **Protocol analyzer decoding:** Decode START, address, data, ACK, and STOP from captured waveforms.
+- **START/STOP identification:** Find the edges that occur while SCL is HIGH.
+- **ACK/NACK analysis:** Check the ninth bit of each byte, and find which byte lost its ACK.
+- **Repeated START debugging:** Check that the target handles a START inside a transaction.
+- **Clock-stretching measurements:** Measure how long SCL stays LOW on each transaction type.
+- **Timing violations:** Compare measured tLOW, tHIGH, and setup and hold times with the limits.
+- **Address conflicts:** Two devices respond to one address, which the trace shows as overlapping ACKs or corrupted data.
+- **Unexpected STOP conditions:** A STOP that appears where the target expected more data.
+- **Bus timeout detection:** A timer that catches a transaction that stops progressing.
+- **Transaction failure analysis:** Find the first event that differs from the expected sequence.
+
 ## Level 2 outcome
 
 You can analyze complete I²C transactions on a trace, identify the first protocol violation, and explain the cause in terms of the state machines and timing limits.

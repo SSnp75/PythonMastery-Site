@@ -655,6 +655,455 @@ Section 53 is covered on the Level 5 page, with the verified reference model. Fo
 
 ---
 
+## Complete topic checklist
+
+### 35. Advanced I²C Electrical Modeling
+
+- **Distributed RC bus modeling:** Resistance and capacitance spread along the line.
+- **Lumped versus distributed capacitance:** One capacitor versus many along the trace.
+- **Nonlinear transistor behavior:** Driver current depends on VGS and VDS.
+- **Open-drain driver impedance:** The NMOS on-resistance, which changes with current and temperature.
+- **Voltage-dependent capacitance:** Junction capacitance changes during the edge.
+- **Temperature-dependent resistance:** Resistance and driver strength vary with temperature.
+- **Parasitic extraction:** Extracting R and C from the layout.
+- **Driver saturation behavior:** At high sink current, VOL rises faster than a resistor model predicts.
+- **MOSFET threshold variation:** VTH changes with process and temperature.
+- **Bus rise-time sensitivity analysis:** How much tr moves with each parameter.
+- **Signal propagation modeling:** Wave propagation along the trace.
+- **Interconnect-induced distortion:** Edge shape changes from the line itself.
+- **Input switching thresholds:** The input voltage where the buffer switches.
+- **Hysteresis modeling:** Different thresholds on rising and falling edges.
+- **Schmitt-trigger behavior:** Input buffers with hysteresis.
+- **Common-mode interference:** Noise common to both lines.
+- **Differential noise sensitivity:** Sensitivity to noise between lines.
+- **Supply-induced jitter:** Supply noise that moves edge timing.
+- **Ground bounce modeling:** Shifts in the device ground reference.
+- **Power-integrity interactions:** Decoupling and supply noise affecting the bus.
+
+### 36. Signal Integrity and Electromagnetic Compatibility
+
+- **I²C transmission-line effects:** Long or fast lines behave as transmission lines.
+- **Distributed interconnect modeling:** RLC sections for accurate modeling.
+- **Reflections caused by fast transitions:** Waves reflect at impedance changes and at the far end.
+- **Ringing:** Oscillation on an underdamped line.
+- **Overshoot and undershoot:** Voltage beyond the rails from ringing.
+- **Crosstalk coupling:** Noise from neighboring nets.
+- **Inductive coupling:** Noise from shared current loops.
+- **Capacitive coupling:** Noise from neighboring conductors.
+- **Ground-reference differences:** Shifts between device grounds.
+- **EMI susceptibility:** Sensitivity of the bus to outside interference.
+- **Radiated emissions:** Electromagnetic energy from the bus into the air.
+- **Conducted emissions:** Noise carried on cables and power lines.
+- **Slew-rate optimization:** Slowest edge that still meets timing.
+- **Bus segmentation:** Shorter segments reduce reflections.
+- **Buffer propagation delay:** Delay through repeaters.
+- **Cable impedance effects:** Cables as transmission lines.
+- **ESD protection parasitics:** Capacitance and leakage from protection.
+- **Surge protection considerations:** Protection that survives transients without slowing the signal too much.
+- **Common-mode filtering:** Filters that reject noise common to both lines.
+- **Laboratory EMC validation:** Emissions and immunity tests on the finished product.
+
+### 37. Advanced Timing Analysis
+
+- **Complete timing-budget construction:** Every delay summed, with its source.
+- **Setup-time margin analysis:** Margin between data settling and SCL rising.
+- **Hold-time margin analysis:** Margin between SCL falling and data changing.
+- **Rise-time variation:** tr across corners.
+- **Fall-time variation:** tf across corners.
+- **Clock duty-cycle distortion:** Asymmetric edges that move the HIGH and LOW times.
+- **Propagation-delay modeling:** Delays through buffers, translators, and filters.
+- **Timing uncertainty:** The spread in edge and sample times.
+- **Clock synchronization effects:** Timing changes from multi-controller clock sharing.
+- **Arbitration timing analysis:** Time to detect arbitration loss.
+- **Clock-stretch timing analysis:** Worst-case stretch times.
+- **Timing across voltage domains:** Translator timing at each voltage.
+- **Buffer-induced timing changes:** Edge changes from buffers.
+- **Worst-case corner analysis:** Every delay at its worst value.
+- **PVT sensitivity:** Which corner dominates.
+- **Timing failure probability modeling:** Tail probability of the timing distribution.
+- **Statistical timing analysis:** Root-sum-square or Monte Carlo sums in place of worst-case sums.
+- **Timing compliance automation:** Automated extraction and pass or fail checks (section 65).
+- **Timing characterization:** Measured limits over the operating range.
+- **Timing-margin optimization:** Improve the smallest margin first.
+
+### 38. Advanced Multi-Controller Arbitration
+
+- **Mathematical arbitration modeling:** The wired-AND model of each bit.
+- **Wired-AND arbitration behavior:** The bus value is the AND of driven values.
+- **Competing START conditions:** Two STARTs merge, and the first differing bit decides.
+- **Competing address transmissions:** Address bits decide the winner.
+- **Concurrent data transmissions:** Data bits decide the winner after a shared address.
+- **Arbitration-loss corner cases:** Loss during ACK, STOP, or repeated START.
+- **Clock synchronization under contention:** Each controller waits for SCL to rise.
+- **Controller starvation analysis:** Which controllers can be blocked indefinitely.
+- **Fairness algorithms:** Rotation or slotting to share the bus.
+- **Backoff policies:** Random or exponential delays after a loss.
+- **Retry scheduling:** Retry timing that avoids repeated collisions.
+- **Transaction ordering:** Software ordering of retried transactions.
+- **Liveness analysis:** Every request eventually completes.
+- **Deadlock analysis:** Two controllers waiting on each other.
+- **Recovery from arbitration faults:** Back off and report repeated losses.
+- **Bus ownership modeling:** Track which controller owns the bus at each time.
+- **Multi-controller stress testing:** Many controllers in contention for long runs.
+- **Formal arbitration verification:** Proofs about arbitration (section 39).
+- **Fault-tolerant arbitration architecture:** Arbitration that survives a faulty controller.
+- **Arbitration performance characterization:** Retry rate and latency under contention.
+
+### 39. Formal Verification of I²C
+
+- **Formal specification of I²C behavior:** Each rule written as a property.
+- **Finite-state-machine abstraction:** Reduce the design to its state machine.
+- **Safety properties:** Something bad never happens.
+- **Liveness properties:** Something good eventually happens.
+- **Protocol invariants:** Rules that hold in every state.
+- **Arbitration correctness proofs:** One winner, with intact data.
+- **ACK/NACK correctness:** Correct ninth-bit behavior in every state.
+- **START/STOP correctness:** Correct START and STOP behavior in every state.
+- **Address-matching properties:** Matches exactly the configured addresses.
+- **Repeated START behavior:** Correct handling inside a transaction.
+- **Clock-stretch correctness:** The controller waits for SCL, and the target stretches only when allowed.
+- **Property-based verification:** Write a property and let the tool search for violations.
+- **SystemVerilog Assertions:** SVA properties used in simulation and formal runs.
+- **Bounded model checking:** Explore all behaviors to a fixed depth.
+- **Inductive proofs:** Prove for all depths by induction.
+- **Reachability analysis:** Find which states are reachable.
+- **Deadlock detection:** Find states with no progress.
+- **Illegal-state detection:** Show that illegal states are unreachable.
+- **Formal equivalence checking:** Show that two netlists or versions behave the same.
+- **Formal coverage:** Measure which logic the proof exercises.
+- **Environmental assumptions:** Legal bus behavior that the proof assumes.
+- **Counterexample analysis:** Decide whether a failing trace is a design bug or an unrealistic assumption.
+- **Proof convergence:** Helper properties or abstraction when a proof does not finish.
+- **Formal sign-off methodology:** Which properties must be proven, and which are covered by simulation.
+
+### 40. Transistor-Level I²C IP Design
+
+- **Open-drain output transistor design:** NMOS sized for IOL at VOL max.
+- **NMOS sizing:** Width sets on-resistance and sink current.
+- **Drain-current characterization:** I-V curves at each corner.
+- **Pad-driver architecture:** Pre-driver, output device, and slew control.
+- **ESD protection integration:** Clamp leakage and capacitance in the budget.
+- **Input-buffer design:** Thresholds at 0.3 and 0.7 VDD with hysteresis.
+- **Schmitt-trigger circuit design:** Two thresholds to reject noise.
+- **Glitch-filter circuits:** Analog filter before the digital logic.
+- **Analog input threshold design:** Threshold spread across process and temperature.
+- **Metastability considerations:** Sampling of asynchronous inputs (section 41).
+- **Synchronizer design:** Two-flop or longer chains.
+- **Asynchronous START detection:** Detection on the raw input, then synchronization.
+- **Asynchronous STOP detection:** The same for STOP.
+- **Digital filtering:** The digital filter (section 53).
+- **Dynamic power consumption:** Switching energy per transition.
+- **Leakage power:** Static current in sleep.
+- **IO voltage tolerance:** Pads that tolerate the external pull-up voltage.
+- **Multi-voltage IO architecture:** Pads for more than one voltage domain.
+- **Process variation:** Device spread from manufacturing.
+- **Transistor aging:** Threshold and drive changes over life.
+- **Electromigration:** Metal damage from current density.
+- **Reliability characterization:** Accelerated aging tests.
+- **Mixed-signal simulation:** Digital and analog simulation together.
+- **Post-silicon transistor-level validation:** Measuring the pad on silicon.
+
+### 41. Clock-Domain Crossing and Metastability
+
+- **Asynchronous SDA sampling:** SDA is not in the core clock domain.
+- **Asynchronous SCL sampling:** SCL is not in the core clock domain.
+- **Metastability fundamentals:** An unresolved intermediate level after a near-edge input change.
+- **Synchronizer architectures:** Chains of flops sized for the MTBF target.
+- **Two-flop synchronizers:** The standard structure.
+- **Synchronizer mean time between failures:** MTBF = e^(tr/τ) / (T0 fclk fdata).
+- **Clock-domain crossing verification:** Checks that every crossing is synchronized.
+- **Edge-detection reliability:** Edges detected after synchronization.
+- **Glitch rejection:** Filters before the synchronizer.
+- **Sampling latency:** Added delay from the synchronizer.
+- **START/STOP detection correctness:** Correct detection despite synchronizer delay.
+- **Fast input transitions:** Fast edges have smaller metastability risk per edge.
+- **Slow input transitions:** Slow edges spend more time near the threshold.
+- **Synchronization versus timing margins:** Latency against setup and hold margin.
+- **Reset-domain crossing:** Synchronized reset release.
+- **CDC static analysis:** Tools that find unsynchronized crossings.
+- **Metastability stress testing:** Random-phase asynchronous inputs, with failures counted.
+- **Hardware synchronization tradeoffs:** Latency, area, and MTBF.
+
+### 42. I²C Performance Modeling
+
+- **Bus utilization modeling:** Fraction of bus time used by payload.
+- **Transaction throughput:** Payload bits per second, including overhead.
+- **Address overhead:** The address byte and its ACK on each transaction.
+- **ACK overhead:** One clock per byte.
+- **START/STOP overhead:** Time for the two conditions.
+- **Repeated START overhead:** Time for each repeated START.
+- **Read/write transaction efficiency:** Payload versus total time for each type.
+- **Clock-stretching penalties:** Extra time per stretch.
+- **Latency modeling:** Time from request to completion.
+- **Worst-case latency:** Longest transaction plus longest wait.
+- **Queueing models:** Single-server queue models for bus waits.
+- **Controller scheduling:** Order of requests on the controller.
+- **Multi-controller contention:** Latency from competing controllers.
+- **Buffering strategies:** FIFO and ring buffers that smooth bursts.
+- **Interrupt overhead:** CPU time per interrupt.
+- **DMA performance:** Throughput and CPU load with DMA.
+- **Firmware processing overhead:** Software time per transaction.
+- **Transaction batching:** Combining transactions to cut overhead.
+- **Performance measurement:** Measured timings at the pins.
+- **Performance optimization:** Change the largest term first.
+
+### 43. Fault-Tolerant I²C Architecture
+
+- **Fault taxonomy:** Classification of faults by duration and cause.
+- **Transient faults:** Short faults that retry clears.
+- **Permanent faults:** Faults that persist and need isolation.
+- **Intermittent faults:** Faults that come and go.
+- **Stuck-bus analysis:** Causes and recovery of stuck lines.
+- **SDA stuck LOW:** Bus clear, then device reset.
+- **SCL stuck LOW:** Stretch timeout, then reset or power cycle.
+- **Bus-clear mechanisms:** Clocking, STOP, and a check of both lines.
+- **Device reset orchestration:** Reset one device at a time.
+- **Power-cycle recovery:** Cut and restore device power.
+- **Controller reset:** Reset the controller and release the lines.
+- **Retry algorithms:** Bounded retries with backoff.
+- **Watchdog integration:** Watchdog recovery for hung drivers.
+- **Transaction-state recovery:** Read device state before retry.
+- **Fault containment:** Limit the effect of a fault to one segment.
+- **Bus isolation:** Switches on each branch.
+- **Redundant I²C buses:** A second bus that carries traffic when the first fails.
+- **Error detection:** Checks that catch corrupted data.
+- **Error logging:** Records of each error.
+- **Reliability modeling:** Failure rates combined into system rates.
+- **Failure mode and effects analysis:** Failure modes, effects, and detection methods.
+- **Fault-tree analysis:** Top-level failure as a combination of component failures.
+- **Recovery verification:** Tests that each recovery path works.
+- **Automated fault injection:** Scripted fault runs in regression.
+
+### 44. Advanced I²C System Security
+
+- **I²C attack surfaces:** Every place the bus can be reached or manipulated.
+- **Physical bus access:** Anyone who can touch the lines.
+- **Unauthorized device insertion:** A rogue device added to the bus.
+- **Device impersonation:** A device that answers as another.
+- **Address spoofing:** Claiming another device's address.
+- **Bus monitoring and information exposure:** Reading traffic that carries sensitive values.
+- **Malicious clock stretching:** Holding the bus to deny service.
+- **Denial-of-service conditions:** Any condition that blocks the bus.
+- **Bus lock-up exploitation:** Using a stuck line to block other devices.
+- **Secure device provisioning:** Setting identities and keys during manufacturing.
+- **Register-access authorization:** Gating sensitive registers.
+- **Trusted controller architectures:** Only trusted controllers change configuration.
+- **Secure boot dependency risks:** Unverified configuration loaded at boot.
+- **Hardware access controls:** Enclosures and tamper-evident connectors.
+- **Sensor data integrity:** Checksums or MACs on critical data.
+- **Side-channel considerations:** Power and timing leaks from bus activity.
+- **Threat modeling:** Assets, attackers, and paths to them.
+- **Security validation:** Tests of each control.
+- **Defensive bus monitoring:** Flags for unknown addresses and unexpected writes.
+- **Secure system architecture:** A design that meets the threat model.
+
+### 45. Advanced Power and Energy Optimization
+
+- **Static bus power consumption:** Current through pull-ups while lines are LOW.
+- **Dynamic bus power consumption:** Energy per transition.
+- **Pull-up resistor dissipation:** VDD² / RP while LOW.
+- **Clock frequency versus energy:** Energy per bit at each speed.
+- **Capacitive switching energy:** C VDD² per transition.
+- **Bus activity reduction:** Fewer transactions and less polling.
+- **Clock-gating strategies:** Gate idle logic.
+- **Power-gating strategies:** Switch off idle blocks.
+- **Sleep-state integration:** Device sleep states with a wake path.
+- **Wake-up mechanisms:** Interrupts or bus wake patterns.
+- **Low-power controller design:** Lowest clock that meets deadlines.
+- **Target power management:** Sleep when idle.
+- **Transaction scheduling for energy efficiency:** Group work to lengthen idle time.
+- **Multi-voltage bus tradeoffs:** Lower VDD saves power and reduces margin.
+- **Power sequencing architecture:** Ordered rail-up to prevent back-powering.
+- **Leakage optimization:** Low-leakage parts and states.
+- **Active-current optimization:** Low-current operation.
+- **Energy-per-bit modeling:** Energy divided by payload bits.
+- **PVT-dependent power analysis:** Power at each corner.
+- **System energy optimization:** Whole-system energy, not only the bus.
+
+### 46. Advanced Verification and Compliance Engineering
+
+- **Complete compliance test planning:** Requirements mapped to tests.
+- **Protocol conformance matrix:** Protocol rules and their tests.
+- **Electrical compliance matrix:** VOL, tr, tf, and Cb with their tests.
+- **Timing compliance matrix:** Timing parameters with measured and limit values.
+- **Automated verification environments:** Scripted and repeatable environments.
+- **Regression infrastructure:** Scheduled runs with seeds and reports.
+- **Functional coverage closure:** Every bin hit, or a written exclusion.
+- **Assertion-coverage closure:** Every assertion exercised.
+- **Randomized fault injection:** Random faults at controlled rates.
+- **Analog fault injection:** Injected analog faults such as slow edges and offsets.
+- **Timing fault injection:** Shifted edges and violated setup and hold.
+- **Glitch injection:** Glitches at each width.
+- **Clock-stretching stress tests:** Worst-case stretch patterns.
+- **Multi-controller stress tests:** Heavy contention.
+- **Long-duration endurance testing:** Days of traffic.
+- **Hardware-in-the-loop testing:** Real devices driven by a test system.
+- **FPGA prototyping:** Design running on an FPGA before silicon.
+- **Silicon validation:** Tests on the finished chip.
+- **Cross-vendor interoperability:** Devices from several vendors.
+- **Production test development:** Screens for production defects.
+- **Failure reproduction:** Reliable reproduction of each failure.
+- **Root-cause analysis:** Find the cause, not only the symptom.
+- **Specification traceability:** Each requirement linked to its tests and results.
+- **Sign-off reports:** Requirement, test, result, and waiver for each item.
+
+### 47. Next-Generation Two-Wire Interfaces
+
+- **Limitations of conventional I²C:** Speed, addressing, and interrupt handling.
+- **I²C versus MIPI I3C:** I3C adds push-pull speed, dynamic addresses, and in-band interrupts.
+- **I3C architecture:** Controller, targets, and optional secondary controllers.
+- **Legacy I²C compatibility:** I²C devices remain on the bus.
+- **Dynamic address assignment:** Addresses assigned at start-up.
+- **In-band interrupts:** Interrupts sent on the bus.
+- **Hot-Join:** Attaching a target after the bus starts.
+- **Push-pull versus open-drain operation:** Push-pull for I3C fast phases, open-drain for I²C.
+- **I3C controller architecture:** Controller role and ownership.
+- **I3C target architecture:** Target registers and behavior.
+- **Multi-controller operation:** Ownership handoff between controllers.
+- **Common Command Codes:** Standard commands every device understands.
+- **High-data-rate operation:** Faster transfer modes.
+- **Power-management improvements:** Better power states than I²C.
+- **I2C/I3C mixed-bus design:** Keeping I²C devices protected on a mixed bus.
+- **Interoperability considerations:** Legacy device behavior on I3C traffic.
+- **Migration strategies:** Staged migration and segment separation.
+- **I3C verification:** Tests for the new modes.
+- **I3C system optimization:** Tuning for real traffic.
+- **Future interface architecture research:** Following later MIPI and JEDEC revisions.
+
+### 48. Research-Level I²C Architecture
+
+- **Automated I²C topology optimization:** Search for the best layout and segmentation.
+- **Intelligent bus segmentation:** Segments chosen from traffic and capacitance.
+- **Adaptive transaction scheduling:** Scheduling that tracks measured contention.
+- **Statistical arbitration optimization:** Tune backoff from measured collisions.
+- **Predictive fault detection:** Detect degrading edges before failure.
+- **Machine-learning-assisted signal analysis:** Trained models on waveform features, with measured false-alarm rates.
+- **Automated timing diagnostics:** Automatic timing checks and reports.
+- **Model-based fault localization:** Match measured waveforms with a model to find the fault.
+- **Reliability-aware controller design:** Controller designed to a failure budget.
+- **Ultra-low-power bus design:** Minimum energy per bit under a latency limit.
+- **Custom I²C-compatible controller architectures:** Designs that keep the protocol and change the internals.
+- **Advanced analog/digital co-design:** Pad, filter, and synchronizer designed together.
+- **Formal protocol refinement:** Stepwise proof from abstract spec to implementation.
+- **High-reliability sensor networks:** Redundancy and recovery for sensor buses.
+- **Adaptive bus recovery:** Recovery that picks its action from the fault.
+- **Performance and power co-optimization:** Optimize both together.
+- **System-level reliability modeling:** Reliability for the full system.
+- **Security-aware bus architecture:** Security built into the bus design.
+- **Automated compliance testing:** Compliance checks in the build flow.
+- **Design-space exploration:** Sweeps and Pareto fronts of cost, speed, and power.
+
+### 49. Ultra Fast-Mode (UFm) Architecture
+
+- **USDA and USCL signaling:** Push-pull serial data and clock in UFm.
+- **Push-pull output architecture:** Driver pulls both ways.
+- **Unidirectional data transfer:** Controller to target only.
+- **Differences from conventional open-drain I²C:** No arbitration, no stretching, no ACK.
+- **UFm START and STOP signaling:** UFm-specific sequences.
+- **Data and address formats:** UFm frame layout.
+- **Absence of conventional acknowledgment:** No ACK, so an application-level check is needed.
+- **UFm device reset mechanisms:** Reset defined separately from bus clear.
+- **UFm timing requirements:** The UFm timing table.
+- **UFm transmitter design:** Strong, fast edges.
+- **UFm receiver design:** Sampling at UFm timing.
+- **UFm electrical compliance:** Edge and level limits in UFm.
+- **UFm signal integrity:** Transmission-line effects at push-pull edge rates.
+- **UFm RTL implementation:** A separate unidirectional block.
+- **UFm verification methodology:** Tests for the unidirectional rules.
+
+### 50. Protocol Corner Cases and Undefined Conditions
+
+- **Simultaneous START generation:** Two STARTs merge, and arbitration decides.
+- **START and STOP interactions:** A STOP during a START is an error.
+- **STOP during arbitration:** The loser never drives STOP.
+- **Unexpected repeated START:** Reset the address phase, not the registers.
+- **Incomplete address transmission:** The target does not respond to a partial address.
+- **Controller resets mid-transaction:** Release lines, wait tBUF.
+- **Target resets mid-transaction:** Detect NACK or stuck lines, then recover.
+- **SCL becoming stuck LOW:** Stretch timeout, then reset.
+- **SDA becoming stuck LOW:** Bus clear.
+- **Unexpected NACK responses:** Classify the cause.
+- **Missing ninth clock:** Clock the ACK bit even when not used.
+- **Arbitration during repeated START:** The loser releases after the repeated START.
+- **Illegal signal transitions:** SDA changes while SCL is HIGH outside START or STOP.
+- **Incomplete ten-bit addressing:** Wait for the second byte.
+- **Data corruption during clock stretching:** Do not sample before SCL rises.
+- **Loss of synchronization between controller and target:** Recover with STOP and START.
+- **Recovery after malformed transactions:** Reset to idle and report.
+- **Separation of protocol-defined behavior from implementation-specific behavior:** Document each choice that the spec leaves open.
+
+### 51. Software-Implemented I²C (Bit-Banging)
+
+- **GPIO-based controller implementation:** Software drives pins as the controller.
+- **Open-drain emulation:** Drive LOW, or release to input.
+- **START generation using GPIO:** SDA falls while SCL is HIGH.
+- **STOP generation using GPIO:** SDA rises while SCL is HIGH.
+- **Bit-level transmission:** Set SDA while SCL is LOW.
+- **Bit-level reception:** Sample SDA while SCL is HIGH.
+- **ACK sampling:** Read SDA in the ninth clock.
+- **Repeated START generation:** START without STOP.
+- **Clock-stretch detection:** Read SCL back with a timeout.
+- **Arbitration detection:** Read SDA while driving HIGH.
+- **Interrupt interference:** Interrupts stretch bit timing.
+- **Timing calibration:** Measure GPIO and delay-loop timing.
+- **RTOS scheduling effects:** Task switches break timing in the middle of a byte.
+- **Deterministic versus nondeterministic execution:** Measured jitter from caches and interrupts.
+- **Software-based bus recovery:** Nine SCL pulses, then STOP.
+- **Hardware versus software controller performance:** CPU cost per bit versus per byte.
+
+### 52. I²C Controller Microarchitecture
+
+- **Bit-level engine versus byte-level engine:** Bit timing versus byte shifting.
+- **Protocol engine partitioning:** Clear interfaces between engines.
+- **Command sequencers:** A small command set and program counter for transactions.
+- **Timing generator architecture:** Produces the SCL phases.
+- **Digital clock-divider design:** Programmable divider with symmetric duty cycle.
+- **Programmable timing registers:** tLOW, tHIGH, and setup values per mode.
+- **Data-path width optimization:** Shift width and FIFO width against throughput.
+- **Register file design:** Register layout and access rules.
+- **TX/RX FIFO architecture:** One FIFO per direction, sized to bursts.
+- **FIFO overflow and underflow handling:** Error, not silent loss.
+- **Interrupt aggregation:** Combined interrupt with per-source status.
+- **DMA request generation:** Request at a FIFO threshold.
+- **Bus-busy detection:** Track bus state from START and STOP.
+- **Controller disable sequencing:** Finish or abort, STOP if owned, then disable.
+- **Reset-safe state machines:** Every state returns to idle on reset.
+- **Clock-gating interactions:** Gating must not stop the clock mid-phase.
+- **Low-power retention:** Keep or restore timing registers.
+- **Hardware error-status preservation:** The last error stays readable after interrupt clear.
+- **Microarchitecture performance tradeoffs:** Pipeline depth against ACK latency.
+
+### 64. Electrical Fault Mechanisms
+
+- **Back-powering through protection structures:** Current flows from a live line into an unpowered device.
+- **Unpowered-device leakage:** Leakage from an off device onto the bus.
+- **Bus voltage contention:** Devices on different rails drive one line.
+- **Leakage across voltage domains:** Leakage between domains at different voltages.
+- **Floating supply domains:** A domain without power leaves its pins floating.
+- **Pull-up misconfiguration:** Wrong value or rail, causing overcurrent or level errors.
+- **Excessive sink current:** A driver sinking above its rating.
+- **Transient-induced false START conditions:** A SDA glitch during HIGH SCL looks like START.
+- **Clamp-current effects:** Clamp conduction when a pin goes beyond the rails.
+- **Latch-up susceptibility:** Clamp current can trigger latch-up.
+
+### 65. Compliance Automation
+
+- **Automated timing extraction:** Timing measured from captures by script.
+- **Waveform-based protocol checking:** Decode captures and check each rule.
+- **Specification-driven test generation:** Tests generated from a machine-readable rule set.
+- **Programmable fault injection:** Scripted fault injection.
+- **Automated pass/fail reporting:** Each result against its limit.
+- **PVT compliance matrices:** Results at each corner.
+- **Regression dashboards:** Trends and failures over time.
+- **Traceability between requirements and tests:** Each requirement linked to its test.
+
+### 72. Advanced I²C Diagnostic Instrumentation
+
+- **Protocol-aware triggering:** Trigger on an address, command, or error.
+- **High-resolution waveform capture:** Enough samples per bit to show edges and glitches.
+- **Cross-layer trace correlation:** Match software logs, protocol traces, and waveforms by time.
+- **Automated root-cause classification:** Classify failures by signature and rank causes.
+
 ## Level 6 outcome
 
 You can take an I²C requirement from the electrical model to the silicon, verify it with formal and simulation methods, measure it on the bench, and decide whether the system should stay on I²C or move to I3C.

@@ -302,6 +302,235 @@ Coverage closes when the coverage report shows every bin hit, and every bin that
 
 ---
 
+## Complete topic checklist
+
+### 28. I²C Controller RTL Architecture
+
+- **Hardware architecture:** The partitioning into register interface, sequencer, byte engine, and bit engine.
+- **Controller RTL specification:** Written requirements, including modes, registers, interrupts, and reset behavior.
+- **Verilog implementation:** RTL in the Verilog-2001 subset.
+- **SystemVerilog implementation:** RTL and verification code in SystemVerilog.
+- **FSM architecture:** State encoding, error states, and transitions.
+- **Clock-generation logic:** Produces SCL phases from the divided clock.
+- **START-generation logic:** SDA falls while SCL is HIGH, with setup and hold.
+- **STOP-generation logic:** SDA rises while SCL is HIGH, then the bus is idle.
+- **Address-generation logic:** Builds the address byte with R/W.
+- **ACK/NACK detection:** Samples SDA in the ninth clock.
+- **Data-shift registers:** Shift bits on the correct SCL phase.
+- **Input sampling:** Samples SDA and SCL after synchronizers and filters.
+- **Output control:** Drives open-drain outputs as pull LOW or release.
+- **Arbitration detection:** Compares driven and sampled values while HIGH.
+- **Clock-stretch handling:** Waits for SCL to rise before the HIGH timer starts.
+- **Timeout detection:** Aborts on a stretch or bus timeout.
+- **Interrupt generation:** Separate interrupt sources and status bits.
+- **Configuration registers:** Hold dividers and timing, locked during transfers.
+- **Reset architecture:** Reset to idle with both lines released.
+- **Low-power operation:** Clock gating and a wake path.
+
+### 29. I²C Target RTL Architecture
+
+- **Address matching:** Compares the address with the configured address and general call.
+- **START detection:** Detects START on the sampled lines.
+- **STOP detection:** Detects STOP on the sampled lines.
+- **Receive datapath:** Shifts in data and handles ACK.
+- **Transmit datapath:** Shifts out data and samples the controller's ACK.
+- **ACK generation:** ACKs only when the address matches or data is accepted.
+- **Read/write state machines:** Separate paths for read and write transactions.
+- **Clock stretching:** Holds SCL LOW while the device is not ready.
+- **Register interface:** Exposes registers on a local bus, with a defined read-during-write policy.
+- **FIFO architecture:** Depth set from the worst burst and the software response time.
+- **Buffer management:** Overflow behavior, by NACK or stretch.
+- **General Call support:** Responds to 0x00 and handles the second byte.
+- **Ten-bit addressing:** Decodes the prefix and second byte.
+- **Target reset behavior:** Resets the FSM, flushes FIFOs, and releases SDA.
+- **Timing closure:** Meets setup, hold, and output timing.
+
+### 30. I²C IP Integration
+
+- **APB-connected I²C controllers:** Simple register access for peripherals.
+- **AHB integration:** Burst-capable bus connection, useful with DMA.
+- **AXI-Lite integration:** Common in FPGA and SoC designs, with an ordered response path.
+- **Register-map architecture:** One source of truth, generated for hardware and software.
+- **Interrupt interfaces:** Interrupt lines to the interrupt controller.
+- **DMA interfaces:** Request and acknowledge signals matched to FIFO thresholds.
+- **Clock-domain crossing:** Crossings between the bus clock and the timing clock.
+- **Reset-domain crossing:** Reset release synchronized to each clock domain.
+- **FIFO implementation:** Asynchronous FIFOs across clock domains.
+- **Clock gating:** Gate the clock when idle.
+- **Power gating:** Switch off the block with isolation and retention.
+- **Pin multiplexing:** I²C shares pads with GPIO, and the default state releases the lines.
+- **Multi-instance IP integration:** Unique base addresses, interrupts, and clock leaves per instance.
+- **SoC subsystem integration:** Connects to the pad ring with open-drain cells and ESD protection.
+
+### 31. I²C Verification Methodology
+
+- **RTL simulation:** Runs the design with test stimulus.
+- **SystemVerilog testbenches:** Drivers, monitors, and scoreboards around the DUT.
+- **UVM architecture:** Agents, sequencers, environments, and phases.
+- **I²C verification agents:** Drive and monitor the bus at transaction level.
+- **Bus functional models:** Pin-accurate models of a controller or target.
+- **Protocol monitors:** Check each rule on the pins.
+- **Transaction scoreboards:** Compare actual and expected transactions.
+- **Reference models:** Independent models of target behavior.
+- **Functional coverage:** Bins for address types, lengths, speeds, stretch, arbitration, and errors.
+- **Code coverage:** Line, branch, toggle, and FSM coverage.
+- **Assertion-based verification:** Assertions on protocol rules.
+- **Randomized testing:** Random legal stimulus.
+- **Constrained-random testing:** Random stimulus within legality constraints.
+- **Error injection:** Deliberate NACK, stuck line, timeout, and arbitration loss.
+- **Regression testing:** Repeated runs after each change, with recorded seeds.
+
+### 32. Protocol Compliance Verification
+
+- **START-condition checks:** SDA falls while SCL is HIGH.
+- **STOP-condition checks:** SDA rises while SCL is HIGH.
+- **Repeated START checks:** Legal only after a SCL-LOW period.
+- **Data setup verification:** tSU;DAT met before SCL rises.
+- **Data hold verification:** tHD;DAT met after SCL falls.
+- **Clock HIGH-time checks:** tHIGH meets the mode minimum.
+- **Clock LOW-time checks:** tLOW meets the mode minimum.
+- **ACK/NACK verification:** The ninth bit is correct for each byte.
+- **Arbitration verification:** The loser releases, and the winner's data is intact.
+- **Clock-stretch verification:** The controller waits, and the target's stretch is respected.
+- **Seven-bit addressing:** Legal and decoded.
+- **Ten-bit addressing:** Legal and decoded.
+- **Reserved address handling:** The IP ignores reserved addresses unless configured otherwise.
+- **High-speed mode checks:** Entry, data, and exit.
+- **Bus-clear verification:** Nine SCL pulses release a stuck SDA.
+- **Reset behavior:** Reset releases both lines and returns to idle.
+- **Illegal sequence testing:** Illegal transitions are detected and reported.
+- **Protocol coverage closure:** Every rule has a coverage bin hit, or a written exclusion.
+
+### 33. Silicon Implementation
+
+- **RTL synthesis:** Maps the RTL to library cells.
+- **Timing constraints:** Clocks, generated paths, and false paths.
+- **Static timing analysis:** Setup and hold checks on all paths and corners.
+- **Input-delay constraints:** External input timing, including pad delay.
+- **Output-delay constraints:** External output timing requirements.
+- **IO pad selection:** Open-drain pad with the right drive and slew.
+- **Open-drain pad integration:** The pad releases on HIGH and pulls LOW.
+- **Pad capacitance:** Adds to the bus budget.
+- **Physical design:** Place and route, with sampling flops near the input buffers.
+- **Routing parasitics:** RC extraction, then timing with extracted delays.
+- **Clock-tree considerations:** Skew between the timing clock and the bus clock.
+- **Power optimization:** Clock gating and reduced switching in the shift register.
+- **Physical verification:** DRC and LVS on the layout.
+- **Design rule checking:** Layout rules from the foundry.
+- **Layout-versus-schematic verification:** The layout matches the netlist.
+- **Post-layout simulation:** Regression on the extracted netlist.
+- **Process-voltage-temperature corners:** Timing and function at slow, typical, and fast corners.
+- **Silicon bring-up:** Power, clock, register scan, single transaction, then full traffic.
+
+### 34. Reliability Engineering
+
+- **Bus lock-up:** A line held LOW indefinitely.
+- **SDA stuck LOW:** Usually a target mid-byte at controller reset. Fix with bus clear.
+- **SCL stuck LOW:** A target stretching forever, or a short.
+- **Missing acknowledgment:** A target that is busy, absent, or in the wrong state.
+- **Unexpected reset:** A reset mid-transaction from a brownout or watchdog.
+- **Power sequencing faults:** A device powers up while the bus is driven.
+- **Hot-plug failures:** A glitch or stuck line on insertion.
+- **Intermittent connectivity:** A marginal connector or cold joint.
+- **EMI-induced errors:** False edges from noise.
+- **ESD effects:** Damaged pads or leaky clamps.
+- **Brownout recovery:** Resuming in an unknown state after a voltage dip.
+- **Fault logging:** Record the type and time of each error.
+- **Watchdog integration:** Reset a stuck driver without cutting off legal long stretches.
+- **Recovery state machines:** Escalate from bus clear to reset to power cycle.
+- **Reliability stress testing:** Long transaction loops at temperature, voltage, and noise stress.
+- **Long-duration validation:** Days of traffic, with errors counted per million transactions.
+
+### 53. Digital Filter and Noise Rejection Design
+
+- **Digital deglitch filters:** Synchronizer and majority or consecutive-sample logic.
+- **Analog spike suppression:** Suppresses spikes up to 50 ns in Fast-mode and Fast-mode Plus.
+- **Majority-voting filters:** Output changes when most recent samples agree.
+- **Consecutive-sample filters:** Output changes after N equal samples in a row.
+- **Programmable filter thresholds:** Filter depth or threshold set by register.
+- **Oversampling:** Sampling faster than SCL to see short spikes.
+- **Sampling frequency selection:** High enough to catch spikes, low enough to keep latency in budget.
+- **Filter-induced propagation delays:** Added to the timing budget.
+- **Filter effects on START detection:** Delayed START detection.
+- **Filter effects on STOP detection:** Delayed STOP detection.
+- **Clock-stretch detection latency:** Delay between SCL release and the sampled rise.
+- **Asymmetric filtering:** Different thresholds for rising and falling edges.
+- **Metastability interactions:** Covered with the synchronizer (Level 6, section 41).
+- **Timing margin degradation:** Lost setup or hold margin from filter delay.
+- **RTL filter implementation:** The filter in synthesizable RTL.
+- **Filter verification:** Check against the reference model with glitches at each width.
+- **PVT effects on analog filters:** Spike width varies with process, voltage, and temperature.
+- **Hardware characterization:** Measure the filter on silicon.
+
+### 54. State-Machine Recovery and Robustness
+
+- **Recovery from incomplete transactions:** Reset to idle, release lines, report.
+- **Invalid state transitions:** Detect impossible states and return to a safe state.
+- **Controller-reset recovery:** The bus is left in a known state after reset.
+- **Target-reset recovery:** The controller detects the reset and restarts cleanly.
+- **Bus-clear state machine:** Clock, check SDA, then STOP.
+- **Clock-pulse recovery mechanisms:** Clock the stuck device through the current byte.
+- **Timeout-based recovery:** Stretch and bus timeouts trigger recovery.
+- **Recovery after arbitration loss:** Wait for the bus and retry.
+- **Watchdog supervision:** A supervisor resets a hung driver.
+- **Recovery after power interruption:** Restore state after a power dip.
+- **Persistent-bus-fault handling:** Escalate when recovery fails repeatedly.
+- **Recovery escalation policies:** Try the least disruptive action first.
+- **Error-state logging:** Keep each error with context.
+- **Recoverability verification:** Inject each fault and check the recovery.
+- **Post-reset synchronization:** Wait for the device to be ready before the first transaction.
+
+### 55. Behavioral Modeling
+
+- **Transaction-level models:** Models at the level of transactions, for system simulation.
+- **Analog behavioral models:** Voltage and timing models of pads and buses.
+- **Co-simulation:** Digital and analog simulators run together.
+- **Reference models:** Models used as the golden reference in verification.
+- **Virtual prototypes:** Software-runnable models of the hardware before silicon.
+
+### 56. Bridge Architecture
+
+- **I²C-to-SPI:** A bridge that turns I²C commands into SPI transfers.
+- **I²C-to-UART:** A bridge that carries serial data over I²C.
+- **I²C-to-USB:** A USB device exposing an I²C controller to a host.
+- **APB-to-I²C:** A bus bridge from the SoC bus to an I²C controller.
+- **Address translation:** Maps bridge addresses to downstream addresses.
+- **Buffered bridging:** Buffers requests and responses, with a defined ordering rule.
+
+### 57. Hot-Plug Engineering
+
+- **Live insertion:** Connecting a device while the system runs.
+- **Precharge:** Connecting ground and power first, so signals do not glitch.
+- **Staggered connections:** Connector pins engage in a defined order.
+- **Bus isolation:** Switches keep an inserting device off the bus until it is ready.
+- **Inrush effects:** Current surge when a device's capacitors charge.
+- **Power sequencing:** Rail order during insertion.
+
+### 58. Interoperability
+
+- **Cross-vendor validation:** Test with devices from several vendors.
+- **Timing tolerance:** Check that a device works at the edges of the timing limits.
+- **Interoperability matrices:** A table of device pairs and results.
+- **Mixed-speed compatibility:** Fm and Hs or Fm+ devices on one bus.
+
+### 59. Design for Test
+
+- **Scan integration:** Scan chains that let the digital logic be tested.
+- **Boundary scan:** JTAG cells on the pads, for board-level tests.
+- **JTAG access:** The test access port to the I²C block.
+- **At-speed tests:** Testing at the functional clock rate.
+- **ATE development:** Automatic test equipment programs for production.
+- **Production screening:** Tests that screen out defective parts.
+
+### 60. Post-Silicon Validation
+
+- **Silicon bring-up:** The first power-up and functional checks.
+- **Characterization:** Measuring limits across PVT.
+- **PVT testing:** Testing at corners of process, voltage, and temperature.
+- **Failure analysis:** Finding the physical or logical cause of a failure.
+- **Errata management:** Documenting and tracking known silicon issues.
+- **Silicon revisions:** Each revision retested against the errata.
+
 ## Level 5 outcome
 
 You can design an I²C controller or target from the specification, verify it against the protocol rules with coverage, and take it through synthesis and bring-up with a documented reliability plan.

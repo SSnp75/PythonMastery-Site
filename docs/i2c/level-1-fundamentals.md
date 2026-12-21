@@ -217,6 +217,85 @@ A logic analyzer shows which case applies in a few seconds. Without one, start w
 
 ---
 
+## Complete topic checklist
+
+Every roadmap item for this level appears below, with a short definition. Sections above cover the main ideas in depth.
+
+### 1. Introduction to I²C
+
+- **History and evolution of I²C:** Philips introduced I²C in the early 1980s for TV receiver circuits. NXP maintains the specification, and later revisions added faster modes.
+- **Inter-Integrated Circuit communication:** A synchronous serial bus for chips on the same board or within one device.
+- **I²C applications:** Sensors, EEPROMs, real-time clocks, ADCs, GPIO expanders, displays, and power-management ICs.
+- **Advantages and limitations:** Few pins and built-in addressing, against lower speed, capacitance limits, and exposure to bus lock-up.
+- **I²C versus SPI:** I²C shares two wires and addresses devices in software. SPI uses one chip-select per device and is faster and full-duplex.
+- **I²C versus UART:** UART is point-to-point and asynchronous. I²C is a multi-device, clocked bus.
+- **I²C versus 1-Wire:** 1-Wire uses one data wire with timing-based signaling. I²C has a separate clock and a per-byte acknowledgment.
+- **Synchronous versus asynchronous communication:** I²C shares a clock on SCL. UART agrees on a baud rate in advance.
+- **Serial versus parallel communication:** I²C sends one bit per clock on SDA. Parallel buses send several bits per clock.
+- **Half-duplex communication:** Data moves in one direction at a time on SDA.
+
+### 2. I²C Physical Architecture
+
+- **Two-wire bus architecture:** SDA and SCL, plus a common ground.
+- **Serial Data (SDA):** The bidirectional data line.
+- **Serial Clock (SCL):** The clock line, driven by the controller.
+- **Controller and target devices:** The controller starts transactions and generates SCL. Targets respond to their addresses. Older texts say "master" and "slave."
+- **Multi-device communication:** Many targets share one pair of wires and answer by address.
+- **Shared bus architecture:** All devices connect to the same lines, so only one can drive at a time.
+- **Open-drain output architecture:** Each device can only pull a line LOW. Pull-up resistors raise it.
+- **Pull-up resistors:** They set the rise time and the current a driver must sink.
+- **Bus idle conditions:** Both lines are HIGH when no transaction is active. The bus must stay idle for tBUF before a new START.
+- **Logic HIGH and LOW levels:** LOW is pulled to near ground. Input thresholds are fractions of VDD, typically 0.3 VDD (LOW) and 0.7 VDD (HIGH).
+
+### 3. I²C Communication Fundamentals
+
+- **START condition:** SDA falls while SCL is HIGH.
+- **STOP condition:** SDA rises while SCL is HIGH.
+- **Data transmission:** The sender changes SDA while SCL is LOW.
+- **Data reception:** The receiver samples SDA while SCL is HIGH.
+- **Eight-bit data format:** Each byte is eight bits plus one ACK or NACK bit.
+- **Acknowledgment (ACK):** The receiver pulls SDA LOW in the ninth clock.
+- **Negative acknowledgment (NACK):** SDA stays HIGH in the ninth clock. It signals absence, busy state, or the end of a read.
+- **Most significant bit first:** Bit 7 is sent first.
+- **Clock-controlled transfers:** The controller generates every clock pulse, so no bit moves without SCL.
+- **Basic transaction structure:** START, address with R/W, ACK, data bytes with ACK, then STOP.
+
+### 4. I²C Addressing
+
+- **Seven-bit addressing:** The usual form. Six or seven address bits plus R/W in one byte.
+- **Ten-bit addressing:** A reserved prefix (11110) plus two address bytes. Level 2 covers the sequence.
+- **Address byte structure:** Seven address bits in bits 7 to 1, with R/W in bit 0.
+- **Read/write direction bit:** 0 for write, 1 for read.
+- **Address acknowledgment:** The matching target pulls SDA LOW in the ninth clock.
+- **Reserved addresses:** 0x00 to 0x07 and 0x78 to 0x7F, for general call, START byte, and special functions.
+- **Address conflicts:** Two devices with one address both respond, which corrupts data.
+- **Address selection pins:** Hardware pins that set the lower address bits.
+- **Address scanning:** A probe of each address to see which ones ACK.
+- **Address representation conventions:** Datasheets may list the 7-bit address, the 8-bit write address, or the 8-bit read address. Libraries usually take the 7-bit value.
+
+### 5. Basic I²C Operating Modes
+
+- **Standard-mode: 100 kbit/s:** The original rate, most tolerant of capacitance.
+- **Fast-mode: 400 kbit/s:** The most common general-purpose rate.
+- **Fast-mode Plus: 1 Mbit/s:** Needs stronger drivers and a lower pull-up.
+- **High-speed mode: 3.4 Mbit/s:** Uses a special entry sequence. Level 4 covers it.
+- **Ultra Fast-mode: 5 Mbit/s, unidirectional:** Push-pull, no acknowledgment. Level 6 covers it.
+- **Speed-mode compatibility:** Slower devices can share a bus with faster ones, but the bus runs at the slowest active mode.
+- **Basic electrical differences between modes:** Faster modes need lower pull-up values, higher sink current, and tighter rise times.
+
+### 6. Introductory Practical Applications
+
+- **Reading temperature sensors:** Write a register pointer, then read two bytes.
+- **Interfacing EEPROMs:** Write data inside one page, wait for the write cycle, then read it back.
+- **Reading real-time clocks:** Read seconds, minutes, and hours registers, usually in BCD.
+- **Communicating with ADCs:** Write a configuration register, then read the conversion register.
+- **Controlling GPIO expanders:** Write output registers and read input registers.
+- **Working with I²C displays:** Send command and data bytes. Many OLED controllers use a control byte to select command or data mode.
+- **MCU-to-sensor communication:** A microcontroller acts as the controller for sensors on the board.
+- **Using I²C libraries:** Use the platform's I²C API, such as the Arduino Wire library or Linux `i2c-dev` with `smbus2`.
+- **Basic logic analyzer measurements:** Decode the bus, confirm START and STOP, and check each ACK.
+- **Troubleshooting missing ACK signals:** Check the address, power, pull-ups, bus state, and address conflicts, in that order.
+
 ## Level 1 outcome
 
 You can implement reliable basic I²C read and write transactions and explain what the bus is doing on each clock edge.

@@ -411,6 +411,222 @@ Diagnostics for this level begin with the basics from earlier pages: decode the 
 
 ---
 
+## Complete topic checklist
+
+### 21. Multi-Controller I²C
+
+- **Multiple active controllers:** Several controllers share the bus and must check it is idle before starting.
+- **Concurrent START conditions:** Two controllers start in the same window. Arbitration picks one.
+- **Arbitration priority:** Set by the message bits, so the lower address or lower data value wins.
+- **Clock synchronization:** Every controller follows the slowest SCL.
+- **Simultaneous communication attempts:** Collisions that end in one winner and one retry.
+- **Arbitration recovery:** The loser releases the bus and waits before retrying.
+- **Transaction retry mechanisms:** Retry with a delay that differs for each controller.
+- **Controller fairness:** Priority rotation or time slots so no controller is always last.
+- **Controller starvation:** A fixed-priority scheme can block a controller indefinitely.
+- **Deterministic access considerations:** Scheduled slots bound the wait time.
+- **Multi-controller validation:** Test with random start offsets and check that each message completes once.
+
+### 22. High-Speed I²C
+
+- **High-speed mode architecture:** Up to 3.4 Mbit/s, with a special entry sequence and a current-source pull-up on SCL.
+- **High-speed controller codes:** Reserved codes 0000 1xx sent after START to enter Hs-mode.
+- **High-speed entry sequences:** START, Hs-mode code, repeated START, then high-speed data.
+- **Switching between speed modes:** A STOP returns the bus to a slower mode.
+- **Current-source pull-ups:** The controller drives SCL HIGH with a current source for a short time.
+- **High-speed output stages:** Stronger, faster drivers with tight rise and fall limits.
+- **Clock timing:** Hs-mode tLOW and tHIGH are much shorter than Fm.
+- **Bus capacitance limitations:** Tighter Cb limits, because edges are a large fraction of the period.
+- **Mixed-speed operation:** Fm and Hs devices on one bus, with Fm devices staying quiet during the Hs phase.
+- **High-speed target design:** Recognize the Hs code and run the input filter at Hs speed.
+- **High-speed signal integrity:** The bus behaves as a transmission line at these edge rates.
+- **High-speed mode verification:** Test the entry, data, exit, and mixed-speed traffic.
+
+### 23. Advanced I²C Network Topologies
+
+- **Bus multiplexers:** Select one of several downstream channels.
+- **Bus switches:** Connect or isolate a channel without protocol processing.
+- **Bus buffers:** Re-drive SDA and SCL with their own pull-ups.
+- **Bus repeaters:** Regenerate the bus over distance.
+- **Address translators:** Map one address to another, so identical devices can coexist.
+- **Multiple bus segments:** Split one bus into smaller segments.
+- **Isolated I²C buses:** Electrical isolation across a barrier, with separate pull-ups on each side.
+- **Hot-swap interfaces:** Connectors and control that let a device be inserted safely.
+- **Distributed sensors:** Sensors spread across a board or system, on segments or a shared bus.
+- **Large multi-device systems:** Address planning and segmentation for many devices.
+- **Cascaded multiplexers:** Mux trees with added capacitance and locking rules.
+- **Segmented capacitance management:** Keep each segment under its Cb limit.
+- **Fault containment:** A switch on each branch limits the effect of a stuck device.
+- **Redundant communication paths:** A second bus or route that carries traffic when the first fails.
+
+### 24. SMBus Architecture
+
+- **I²C versus SMBus:** SMBus is a stricter subset with standard transactions, timeouts, and PEC.
+- **SMBus electrical requirements:** The same open-drain model with SMBus voltage and leakage limits.
+- **SMBus timing requirements:** Clock range 10 to 100 kHz, plus the clock-low timeout.
+- **Clock-low timeout:** A device that holds SCL low for about 25 to 35 ms is reset.
+- **SMBus transaction types:** The command formats listed below.
+- **Quick Command:** Address and R/W only, for a single bit of command.
+- **Send Byte:** Address and command byte.
+- **Receive Byte:** Read one byte with no command byte.
+- **Read Byte:** Command, then read one byte.
+- **Write Byte:** Command and one data byte.
+- **Read Word:** Command, then read two bytes.
+- **Write Word:** Command and two data bytes.
+- **Block Read:** Count byte, then data.
+- **Block Write:** Count byte, then data.
+- **Process Call:** Write a word and read a word in one transaction.
+- **Packet Error Checking (PEC):** CRC-8 over all bytes on the wire.
+- **SMBALERT#:** A line a device pulls LOW to request host attention.
+- **Alert Response Address:** The address the host uses to find which device asserted SMBALERT#.
+- **Host Notify:** A device writes to the host's notify address to report an event.
+- **Address Resolution Protocol:** Dynamic address assignment using a 128-bit unique ID.
+
+### 25. PMBus Architecture
+
+- **Introduction to PMBus:** A command set for power converters built on SMBus.
+- **Power-management communication:** Read telemetry and write configuration over SMBus.
+- **PMBus command structure:** Command code, then data in a defined format.
+- **Voltage monitoring:** Read output and input voltage.
+- **Current monitoring:** Read output current.
+- **Temperature monitoring:** Read device temperature.
+- **Power-supply configuration:** Set output voltage, limits, and sequencing.
+- **Fault reporting:** Status words and fault limits.
+- **Telemetry acquisition:** Periodic or event-driven reads of measured values.
+- **Power sequencing:** Turn rails on and off in a defined order.
+- **Digital power conversion control:** Adjust converter behavior from the host.
+- **PMBus device discovery:** Identify devices by address and identification commands.
+- **PMBus security considerations:** Write protection and access control on configuration commands.
+- **PMBus system validation:** Test each command against its format and limits.
+
+### 26. I²C Applications in Larger Systems
+
+- **Server management:** A management controller reads sensors and manages the platform.
+- **Baseboard management controllers:** A BMC uses I²C to reach sensors, fans, and power devices.
+- **Data-center hardware monitoring:** Temperature, voltage, and current telemetry across many boards.
+- **CPU board management:** Processor power and identification.
+- **FPGA configuration:** Read configuration or sensors from the FPGA board.
+- **System EEPROMs:** Store board identity and configuration.
+- **DIMM SPD access:** Read the memory module's SPD EEPROM (section 71).
+- **Power-management ICs:** Configure and monitor regulators.
+- **Battery-management systems:** Read cell voltages and fuel-gauge data.
+- **Automotive sensor networks:** Sensors and ECUs with strict EMC and temperature requirements.
+- **Industrial monitoring:** Long runs and noisy environments.
+- **Medical device electronics:** Isolation and safety requirements.
+- **Consumer electronics:** Touch controllers, cameras, and sensors.
+- **Embedded Linux platforms:** Drivers that expose devices to user space.
+
+### 27. Linux I²C Subsystem
+
+- **Linux I²C architecture:** Adapters for controllers and clients for devices, connected through the core.
+- **I²C adapter drivers:** Drive controller hardware and implement the transfer function.
+- **I²C client drivers:** Bind to a device and implement its behavior.
+- **Kernel I²C APIs:** Functions such as `i2c_transfer` and the SMBus helpers.
+- **Device Tree integration:** Describe devices and their compatible strings in the DT.
+- **ACPI integration:** Match devices through ACPI identifiers on platforms that use ACPI.
+- **/dev/i2c-* interfaces:** One character device per adapter.
+- **i2c-dev:** The kernel module that provides the `/dev` interface.
+- **i2c-tools:** `i2cdetect`, `i2cget`, `i2cset`, and `i2ctransfer`.
+- **SMBus operations:** Kernel and user-space calls for SMBus transactions.
+- **Combined I²C transfers:** Several messages with a repeated START in one call.
+- **I²C bus multiplexers:** Child buses behind a mux, with locking across the tree.
+- **Fault and error reporting:** Kernel messages and error codes for failed transfers.
+- **Driver probing:** The kernel matches a driver to a device and runs its probe function.
+- **Runtime power management:** Suspend and resume devices when idle.
+- **Kernel debugging:** Dynamic debug and log messages for the I²C core and drivers.
+- **Driver fault injection:** Make transfers fail on purpose to test error paths.
+
+### 61. Advanced Driver Architecture
+
+- **Asynchronous transaction scheduling:** Callers queue work and continue.
+- **Queue cancellation:** Remove or stop a queued or in-flight transaction.
+- **Timeout propagation:** A caller's deadline passes down to the bus layer.
+- **Driver concurrency:** Locks and queues that keep access safe.
+- **DMA descriptor management:** Descriptors that describe each transfer buffer.
+- **Interrupt latency analysis:** The delay from the bus event to the handler.
+- **Bus ownership:** One owner at a time, tracked by the driver.
+- **Error-code classification:** Map raw errors to retryable and fatal classes.
+- **Runtime power management:** Power the controller only while transfers run.
+- **Driver recovery after controller reset:** Restore the configuration and in-flight state after a reset.
+
+### 62. Device-Specific Protocol Extensions
+
+- **EEPROM addressing conventions:** One-byte or two-byte addresses, and block select bits.
+- **Register bank switching:** A bank register selects which register set is visible.
+- **Device-specific command structures:** Commands with device-defined formats.
+- **Internal address pointer behavior:** Where the pointer goes after a read or write.
+- **Write protection:** Hardware or register locks that block writes.
+- **Device-specific checksums:** Checksums that the device computes over its data.
+- **Multi-byte data formatting:** Byte order and packing of multibyte values.
+- **Sensor conversion timing:** The time from a start command to a valid result.
+- **Command completion polling:** Read a busy flag until the command finishes.
+- **Manufacturer-specific extensions:** Behavior documented only in the vendor's datasheet.
+
+### 63. Transaction Atomicity
+
+- **Repeated START and combined transactions:** A pointer write and read that stay together.
+- **Transaction ordering:** Requests complete in the order the driver issues them.
+- **Preventing interleaved access:** One owner, or a lock, for each device.
+- **Register read-modify-write consistency:** Lock the register between the read and the write.
+- **Shared-device concurrency:** Several tasks or controllers using one device.
+- **Cache consistency for device registers:** A cached value can go stale when the device changes it.
+- **Recovery from partially completed transactions:** Read device state before retrying.
+- **Idempotent versus non-idempotent retries:** Safe to repeat a read or a set, unsafe to repeat an increment.
+
+### 66. Boot and Initialization
+
+- **Early boot I²C:** Bus access before the OS runs, for SPD or board ID.
+- **Bootloader versus OS ownership:** Who owns the controller at each stage, and the handoff.
+- **Firmware handoff:** Pass device state from firmware to the OS.
+- **Device initialization dependencies:** Some devices need power or clocks before they respond.
+- **Power rail sequencing:** Rails must come up in order before the bus is used.
+- **Clock availability:** The controller clock must run before the first transaction.
+- **Device response timing:** Some devices need a delay after reset before they ACK.
+- **Recovery after interrupted initialization:** Return the device to a known state.
+- **Secure boot interactions:** Boot code may only trust devices and data it can verify.
+- **Platform reset coordination:** Device resets in step with the platform reset.
+
+### 67. Device Discovery and Inventory
+
+- **Safe probing:** Use reads or zero-byte probes that cause no side effects.
+- **Address conflicts:** Detect duplicate addresses before a scan.
+- **Inventory databases:** Record device type, address, segment, and firmware.
+- **Device identification:** Use device-ID registers where available.
+- **Non-discoverable targets:** Devices that do not answer identification commands. Use the design's address map.
+
+### 68. SMBus PEC and Error Detection
+
+- **CRC-8 implementation:** Polynomial 0x07, initial value 0. The check value for "123456789" is 0xF4.
+- **PEC coverage:** Which bytes the CRC covers, including the address bytes on a read.
+- **Error injection:** Flip a bit and confirm the PEC check fails.
+- **Timeout semantics:** A clock-low timeout ends the transaction.
+- **Retry policies:** Retry a small number of times, then report.
+
+### 69. PMBus Data Formats and Command Semantics
+
+- **LINEAR11 format:** A 5-bit signed exponent and 11-bit signed mantissa.
+- **LINEAR16 format:** An unsigned 16-bit mantissa, with the exponent from VOUT_MODE.
+- **DIRECT format:** X = (Y × 10⁻ᴿ − b) / m, with device-defined m, b, and R.
+- **PAGE handling:** Select an output page before each access.
+- **Telemetry:** Measured values read in the defined formats.
+- **Faults:** Read the status summary first, then the detailed fault commands.
+- **Command interpretation:** The same command number can mean different things on different devices.
+
+### 70. Display DDC, E-DDC, and EDID
+
+- **DDC2B:** I²C at 100 kHz, with the EDID EEPROM at address 0x50.
+- **EDID:** The 128-byte block that describes display capabilities.
+- **E-DDC segment addressing:** A segment pointer at address 0x30 selects EDID blocks past the first 256 bytes.
+- **Display configuration:** DDC/CI commands at address 0x37 change display settings.
+- **Hot-plug coordination:** A separate hot-plug signal tells the host to read EDID again.
+
+### 71. DDR Memory SPD and Sideband Buses
+
+- **SPD EEPROM:** Memory module identification data at 0x50 to 0x57, with page select for upper blocks.
+- **DDR5 SPD hubs:** A hub between the host and the SPD EEPROM.
+- **JEDEC SidebandBus:** A standard sideband interface for memory modules.
+- **I²C/I3C coexistence:** Legacy I²C devices and I3C devices on the same lines.
+
 ## Level 4 outcome
 
 You can architect an I²C system with several controllers, a segmented topology, and both SMBus and PMBus devices, and you can explain its software path from the kernel driver to the device.
